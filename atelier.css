@@ -385,3 +385,52 @@ body.still *:before,body.still *:after{animation:none!important}
  .caseFile:has(.joinQuotes) .writing p{line-height:1.45}
  #paper.proof .piece{font-size:.88em}
 }
+#paper .marker.veiled:not(.obvious){opacity:0}
+#beadMath{display:flex;gap:.3em;align-items:center;justify-content:center;font-size:1.25em}
+#beadMath b{font:1.45em var(--title);color:#5b301f}
+.placeDot{width:44px;height:45px;color:#91664080;border:1px dashed #8d592c90;font-size:.8em;border-radius:3px}
+.placeDot.selected,.placeDot:hover{color:#ab3920;background:#b4702920;box-shadow:inset 0 -2px #aa4221}
+.chip.front img.illustration{background:#f9edc7}
+.dedication{font-size:.91em;line-height:1.45;border-left:2px solid #9e4128;padding-left:.7em;margin:.38em auto .65em}
+#paper.end .finishPoem h2{margin:.25em auto}
+#paper.end .finishPoem{padding-block:.28em}
+#paper.end .endFacts{font-size:.92em;padding:.33em}
+@media(max-width:850px){
+#paper .caseHead .caseLink{font-size:13px}
+#paper .caseHead strong{letter-spacing:0}
+#paper.end .finishPoem h2{font-size:1.56em}
+}
+#paper.press .readyTitle{display:flex;flex-direction:column;align-items:center;gap:.4em;margin:auto;text-align:center}
+#paper.press .readyTitle h2{font-size:1.32em;margin:.2em 0}
+.carved{display:grid;justify-items:center;gap:.1em;color:#963319;font:1em var(--title)}
+.carved img{height:min(17vh,155px);width:auto;pointer-events:none;filter:drop-shadow(1px 5px 6px #753d203a);animation:nod 1.6s infinite alternate ease-in-out}
+.carved b{font-weight:400;font-size:1.16em;color:#fff3ca;letter-spacing:.1em;padding:.34em .85em;background:#a4341c;border:3px double #f7d68a}
+.carved:active img{animation:none;transform:translateY(9px) scale(.95)}
+#paper .leadPrint{margin-block:.45em}
+#paper .caseFile:has(.joinQuotes) .plateau{margin:auto}
+.miniBound img.illustration,.chip.front img.illustration,.drawer .threadPin img.illustration{background:#f2dbad;border-radius:50%;padding:3px}
+#inside:has(.proofBody,.cited) .pagination{position:sticky;bottom:0;background:#f8e9c6;box-shadow:0 0 0 6px #f8e9c6}
+@media(min-width:851px){.caseFile.found:has(.commitLine) .plateau{max-width:max(402px,calc((100dvh - 389px)*1.58))}}
+#paper .lostPaper strong{font-size:min(3.1dvh,3.65vw,32px);line-height:1.7;letter-spacing:.04em}
+@media(max-width:850px){#paper .lostPaper strong{font-size:min(3.95vw,2.4dvh,22px)}}
+@media(max-width:430px) and (max-height:780px){
+ #paper.layout{gap:.16em}
+ #paper.layout .articleChips{gap:.34em}
+ #paper.press .pressSlip{margin:.5em 0}
+ #paper.press .readyTitle{gap:.12em}
+ #paper.press .carved img{height:13dvh}
+}
+@media(max-width:430px) and (max-height:705px){
+ #paper .caseFile:is(.puzzle-word,.puzzle-order,.puzzle-match) .plateau{max-width:81%;margin-inline:auto}
+ #paper.layout .leadPrint{height:16dvh}
+ #paper.layout .chip{min-height:44px;padding-block:.25em}
+ #paper.press .readyTitle h2{margin:.05em auto;font-size:1.15em}
+ #paper.press .carved img{height:10dvh}
+ #paper.press .pressSlip{margin:.15em 0;padding:.28em 0}
+ #paper.closing .field{margin:.17em 0}
+ #paper.end .endActions{margin:.15em auto}
+ #paper.end .finishPoem{padding:0}
+ #paper.end .finishPoem h2{line-height:1.25;margin:.05em auto}
+ #paper.end .dedication{margin-block:.15em}
+ #paper.end .finishPoem p{margin:.13em}
+}

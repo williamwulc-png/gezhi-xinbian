@@ -1,6 +1,6 @@
 # 格致新编 · 晚清来信
 
-[在线办刊](https://williamwulc-png.github.io/gezhi-xinbian/)　[原刊校读表](https://williamwulc-png.github.io/gezhi-xinbian/%E5%8E%9F%E5%88%8A%E6%A0%A1%E8%AF%BB%E8%A1%A8.html)　[史料与编排规则](资料说明.md)
+[在线办刊](https://williamwulc-png.github.io/gezhi-xinbian/)　[原刊校读表](https://williamwulc-png.github.io/gezhi-xinbian/%E5%8E%9F%E5%88%8A%E6%A0%A1%E8%AF%BB%E8%A1%A8.html)　[史料与编排规则](资料说明.md)　[操作与存档](使用说明.md)
 
 上海，《格致汇编》问答栏。有人想知道，自家的黑猫背上怎么会冒火星。还有人问，西洋玻璃瓶用的软木，中国有吗？在这一卷留下的一个“想”字，下一年就有读者循着它找来。
 

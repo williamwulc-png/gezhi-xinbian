@@ -26,7 +26,8 @@
     const {v, time, editor, guide, view, part, pos, lead, proof, note, cover, tie, endnote, receipt} = s;
     return {game:stamp, format:wireVersion, state:{
       v, time, editor, guide, view, part, pos, lead, proof, note, cover, tie, endnote, receipt,
-      correction:errata.indexOf(s.errata || ''), supplement:possibleAdd.find(r => addition(r) === s.add)?.[0] || 0,
+      correction:errata.indexOf(s.errata || ''), supplement:possibleAdd.find(r => addition(r) === s.add)?.[0] || formerAdd.find(r => addition(r) === s.add)?.[0] || 0,
+      newLetters:!formerAdd.some(r => addition(r) === s.add),
       answers: numbered(s.answers, o => o.id),
       issues:s.issues.map(b => ({pages:b.pages.map(p => p.k), note:b.note})),
       ink:numbered(s.ink, x => x.ink),
@@ -62,7 +63,7 @@
     const s = initial(string(p.editor,14), bool(p.guide));
     s.time = int(p.time, 8640000000000000);
     s.part = int(p.part, books.length - 1);
-    const jobs = books[s.part][2];
+    const jobs = deskOrder(s.part,dict(p.answers));
     s.pos = int(p.pos, jobs.length);
     const current = jobs[p.pos], allDone = !current;
     const closing = ['errata','supplement','closing','sew','end'];
@@ -80,7 +81,7 @@
     const correction = int(p.correction,2);
     if (correction) { s.errata = errata[correction]; s.water = waterNote; }
     if (closing.indexOf(s.view) > 0) check(correction);
-    if (p.supplement !== 0) s.add = addition(possibleAdd.find(a => a[0] === p.supplement));
+    if (p.supplement !== 0) s.add = addition((p.newLetters===true ? possibleAdd : formerAdd).find(a => a[0] === p.supplement));
     if (closing.indexOf(s.view) > 1) check(s.add);
 
     s.steps = numbered(p.steps, readStep, stepKeys);
@@ -90,7 +91,7 @@
     const issued = s.part + Number(['printed', ...closing].includes(s.view));
     check(Array.isArray(p.issues) && p.issues.length === issued);
     const answerIDs = numbered(p.answers, id => string(id,36));
-    const prefix = route.slice(0, route.indexOf(jobs[0]) + s.pos);
+    const prefix = route.slice(0, route.indexOf(jobs[0])).concat(jobs.slice(0,s.pos));
     check(prefix.length === Object.keys(answerIDs).length);
     // choices() and draftIssue() read the current state. Rebuild synchronously
     // without triggering draw/save. Even on failure, leave the open game intact.

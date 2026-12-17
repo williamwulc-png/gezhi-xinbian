@@ -108,7 +108,7 @@ function slotsPage(l){
  small(temporary?'存储权限不足，请在本页完成。':'换设备、移动文件或清理浏览器数据可能无法接续，合订后可另存刊物。')]
 }
 function settingsMenu(){
- return ['案头选单','<div class="menuGrid">'+[['resume','继续'],['mission','办刊簿'],['album','来信图鉴'],['issue','我的刊物'],['settings','设置'],['lesson','操作说明'],['library','原刊库'],['about','关于'],['slots','存档'],['home','回主界面']].map(([k,t])=>ui(k,t,'flat')).join('')+'</div>'+small(temporary?'本页临时进度，关闭后将丢失。':'存档'+SEQ[active]+'　·　已自动保存')];
+ return ['案头选单','<div class="menuGrid">'+[...(state.pos&&['letter','answer'].includes(state.view)?[['undo','重办上一件']]:[]),...(state.view==='answer'&&cur()!==8?[['ink','誊写原答']]:[]),['mission','办刊簿'],['album','来信图鉴'],['issue','我的刊物'],['settings','设置'],['lesson','操作说明'],['library','原刊库'],['about','关于'],['slots','存档'],['home','回主界面']].map(([k,t])=>ui(k,t,'flat')).join('')+'</div>'+small(temporary?'本页临时进度，关闭后将丢失。':'存档'+SEQ[active]+'　·　已自动保存')];
 }
 const panels={
  record,transcript:record,mission:tasksPage,album:archiveShelf,settings,slots:slotsPage,menu:settingsMenu,pause:settingsMenu,trace:follow,trail:traces,memo,
@@ -116,7 +116,7 @@ const panels={
  replace:l=>['使用存档'+SEQ[l.index]+'？','<p>接印后会覆盖这一位置的原进度，已下载的刊物不变。也可返回选择别的位置。</p>'+foot(link('closelayer','返回'),mainBtn('hire','选定此处',l.index))],
  undo:()=>['重办上一件','<p>撤回上一件的编辑决定，重新审阅。当期付印后，修改须另作补记。</p>'+foot(link('resume','保留原决定'),mainBtn('rollback','重新审阅'))],
  lesson:()=>['案头说明','<h3>拆信</h3><p>试画里的物件，或在原句上点出关键字。点“原刊”读选文和对译，点书影核字。</p><h3>定稿</h3><p>遇见没答完的事，系线等后文。点案边的“合线”看前后件，点“办刊簿”查本期。选单可导出或导入本机 JSON 存档。</p><h3>印成</h3><p>排好卷首，校样用印。六期之后还可补遗、装订，存下自己的刊本。</p>'+foot(link('settings','设置'),mainBtn('resume','知道了'))],
- about:()=>['格致新编 · 晚清来信','<h3>编辑《互相问答》</h3><p>从《格致汇编》选取 28 则问答、来稿和回函，依原刊先后编成六期游戏。署名、交接、版面限额、取舍及配图安排属于试编。历史来信引述的是历史刊本。</p><p>每则问答节录据书影校读，今加标点，异体字酌调。对译、插图、题名、按语和改答均为今编。旧说仅供历史阅读。术语、工艺与验方请勿仿用。</p><p>原刊库含 324 条记录，涉及 320 个不同原号，检索识别稿未经通校。216 页书影取自哈佛藏本与中国国家图书馆藏本，原件链接由维基共享资源提供。</p><p>文字字体采用霞鹜文楷与马善政楷体。美术由 SVG 与 CSS 绘制。原刊图版可在书影内单独核对。</p><a href="原刊校读表.html" target="_blank" rel="noopener">校阅选文及对译 ↗</a>'+foot(link('lesson','操作说明'),mainBtn('library','查原刊'))]
+ about:()=>['格致新编 · 晚清来信','<h3>编辑《互相问答》</h3><p>从《格致汇编》选取 28 则问答、来稿和回函，重编为六期游戏，办稿次序与原刊有别。署名、交接、版面限额、取舍及配图安排属于试编。历史来信引述的是历史刊本。</p><p>每则问答节录据书影校读，今加标点，异体字酌调。对译、插图、题名、按语和改答均为今编。旧说仅供历史阅读。术语、工艺与验方请勿仿用。</p><p>原刊库含 324 条记录，涉及 320 个不同原号，检索识别稿未经通校。216 页书影取自哈佛藏本与中国国家图书馆藏本，原件链接由维基共享资源提供。</p><p>文字字体采用霞鹜文楷与马善政楷体。美术由 SVG 与 CSS 绘制。原刊图版可在书影内单独核对。</p><a href="原刊校读表.html" target="_blank" rel="noopener">校阅选文及对译 ↗</a>'+foot(link('lesson','操作说明'),mainBtn('library','查原刊'))]
 };
 function libraryAction(id,v,val){
  const l=layers.at(-1);
@@ -158,7 +158,7 @@ function scalePoint(x=.5,y=.25,on=true){
 $('locate').onclick=()=>{
  if(!zLetter?.box?.length)return;
  if($('locate').textContent==='隐藏'){$('boxes').hidden=true;$('locate').textContent='定位';return}
- $('boxes').hidden=false;const [x,y,w]=zLetter.box[0];scalePoint((x+w/2)/100,y/100);$('locate').textContent='隐藏'
+ $('boxes').hidden=false;const [x,y,w]=typeof aimAt==='function'&&!folio.open?aimAt(zLetter.n,zLetter.part,cur()||zLetter.n):zLetter.box[0];scalePoint((x+w/2)/100,y/100);$('locate').textContent='隐藏'
 };
 $('large').onclick=()=>scalePoint(.5,.19,!$('view').classList.contains('expand'));
 let pan=null,dragged=false;

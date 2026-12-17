@@ -32,13 +32,13 @@ function pageProof(){
 }
 function sign(){
  const b=draftIssue();
- return head(link('proofEnd',icon('left')+'回看'),'<span>'+issueTitle(state.part)+' · 校毕</span>')+
- heading('这期可以付印了')+'<p class="sublead">头篇　《'+b.pages[0].title+'》</p>'+
+ return head(link('layout',icon('left')+'再排目录'),'<span>'+issueTitle(state.part)+' · 付印</span>')+
+ '<div class="readyTitle"><button data-do="print" class="carved" aria-label="盖印付印"><img src="art/stamp.svg" alt=""><b>盖印付印</b></button>'+heading('《'+b.pages[0].title+'》')+small('卷首绣像 · 盖印后本期定稿')+'</div>'+
  '<div class="pressSlip"><span>'+b.pages.length+' 篇</span><span>'+sheets(b).length+' 页</span><span>'+b.pages.filter(x=>x.plate).length+' 张附图</span></div>'+
  '<label class="field">本期编者按<textarea rows="2" id="note" placeholder="选填，最多八十字" maxlength="80">'+esc(state.note)+'</textarea></label>'+pickText('note')+
- small('盖印后本期定稿，日后的补遗、校记另列在合订本中。')+foot(link('layout','再排目录'),mainBtn('print','盖印付印'))
+ ''
 }
-const forward=['第三卷寄来一段答稿，题签却脱落了。','新安又来一信，这回写满了六大张。','矿井图已到，算题却也等着版面。','订户寄来一圆银洋，够不够订全年？','铜镜和瓶塞，两个旧问题都有了新见闻。','六期皆已付印。检点旧账，准备合订。'];
+const forward=['张某等到了答稿。他问的每一件事都有了下落吗？','新安又来一信，这回写满了六大张。','矿井图已到，算题却也等着版面。','订户寄来一圆银洋，够不够订全年？','铜镜和瓶塞，两个旧问题都有了新见闻。','六期皆已付印。检点旧账，准备合订。'];
 function printed(){
  const b=state.issues.at(-1);
  return head('<span class="stampedSeal">印成</span>'+'<span>'+b.name+'</span>',link('issue','历期刊物'))+
@@ -54,14 +54,19 @@ function errata(){
  small('未查到后文的地方会注明“待考”。')+
  foot(link('errChoice','只列勘校索引','index'),mainBtn('errChoice',q?'补写复算校记':'写入校记','full'))
 }
-const possibleAdd=[
+const formerAdd=[
  [42,'两地的软木','福州问瓶塞，粤东何君说所见之树生于江溪。原刊请寄木段和树图，是否寄达未详。'],
  [179,'铜镜的余波','前答自称只是推测。第九卷还征求解释，另可参看《门外汉漫笔》的评论。'],
  [69,'给草园主人的书目','第一年第四卷谈养蜂获利。第十卷《西国养蜂法》与第十一卷续篇可接着读。']
 ];
+const possibleAdd=[
+ [42,'致粤东何君','君言树生溪间，与前卷所猜不同。烦绘树形，附木一段。倘有下卷，愿将两地所见并陈，供读者辨认。'],
+ [179,'致广东胡君','来信说镜背添一圈，日光中也添一圈。此说出自何人？若能问得亲见者，请补记当日所见，莫使猜想传成定论。'],
+ [69,'致镇江严君','春来草花开时，烦记园中哪种花先引蜂来。随函奉上第十、十一卷养蜂文字，若与园中所见不合，愿再闻之。']
+];
 function supplements(){
  return head(link('errata',icon('left')+'校记'),'<span>卷末补遗</span>')+
- heading('最后一页，留给谁？')+small('这段补遗会和你的六期选刊一同装订。')+
+ heading('最后一页，留给谁？')+small('选一封回札，随合订本寄出。')+
  '<div class="opts">'+possibleAdd.map(([n,name,note])=>ticket('add',name,note,n)).join('')+'</div>'
 }
 const colors={'青黛':'#244354','绛红':'#7e3028','松绿':'#2c5648'};
@@ -102,12 +107,21 @@ Object.assign(panels,{
  },
  readLeaf:l=>{
   const rows=sheets(state.issues[l.i]),b=rows[l.page];
-  return [issueTitle(l.i)+' · '+(l.page+1)+' / '+rows.length,
+  return [issueTitle(l.i)+' · 已印',
    '<div class="readingActions">'+trans()+link('record','查原刊',b.type==='pair'?b.p.paired:b.p.n)+'</div>'+leafBody(b)+pager(l,rows.length)]
  }
 });
 const screens={letter:inquiry,answer:inquiry,activity:inquiry,ink:()=>typeof quillPage==='function'?quillPage():handwriting(),layout:composeArt,proof:proofArt,press:sign,printed:printedArt,errata,supplement:supplements,closing:bindingInfo,sew:sewing,end:endArt};
 const inked=()=>state.ink[N()]?.ink||0;
+let prefetchPrint=null;
+function preparePrint(){
+ if(typeof editionAssets!=='undefined')return Promise.resolve();
+ if(!prefetchPrint)prefetchPrint=new Promise((resolve,reject)=>{
+  const js=document.createElement('script');js.src='export-art.js';
+  js.onload=resolve;js.onerror=()=>{prefetchPrint=null;js.remove();reject(Error('印版未载入'))};document.head.append(js)
+ });
+ return prefetchPrint
+}
 function draw(animate=false,stamp=false){
  activePen?.reset();activePen=null;clearInterval(chimeTime);
  const v=home?(setupMode?'hire':'welcome'):state.view;
@@ -117,8 +131,9 @@ function draw(animate=false,stamp=false){
  $('menu').querySelector('span').textContent=home?'设置':'选单';
  if(!home)journalArt();
  paper.className='paper '+v;paper.innerHTML=home?(setupMode?takeOffice():landing()):screens[v]();
+ if(v==='printed'||v==='end')preparePrint().catch(()=>{});
  bindStudio(v);if(v==='ink')typeof quillBind==='function'?quillBind():fillInk();
- 
+
  if($('kitten')){
   const cat=$('kitten');
   const purr=()=>{
@@ -173,7 +188,7 @@ function modalLeaf(k){
 function launch(v){
  if(!slots[v])return;
  active=v;state=slots[v];home=false;setupMode=false;go(state.view);
- if(cur()&&cur()!==1008&&sideFor(cur())?.[1]===cur()&&state.view==='letter')noticeArt(sideFor(cur())[0],'new')
+ if(cur()&&sideFor(cur())?.[1]===cur()&&state.view==='letter')noticeArt(sideFor(cur())[0],'new')
 }
 function act(id,value){
  if(studioAct(id,value))return;
@@ -205,7 +220,9 @@ function act(id,value){
  case 'rollback':{delete state.steps[2000+state.part];
   if(state.pos===0||state.issues.length>state.part)return;
   if(k){delete state.started[k];delete state.flags[k]}
-  state.pos--;delete state.answers[cur()];state.receipt='已撤回，可重新处理';state.lead=0;arrive();break
+  state.pos--;const prev=cur();delete state.answers[prev];delete state.started[prev];
+  const thread=sideFor(prev);if(thread?.[1]===prev&&state.evidence)delete state.evidence[thread[0]];
+  if(k&&state.steps[k])state.steps[k].picked=0;state.receipt='已撤回，可重新处理';state.lead=0;arrive();break
  }
  case 'lead':state.lead=v;play('stamp');draw();break;
  case 'proof':state.proof=0;go('proof');break;
@@ -222,7 +239,11 @@ function act(id,value){
  case 'end':if(state.tie===4){state.receipt='全书已合订';go('end',true)}break;
  case 'readIssue':panel(id,{i:v});break;
  case 'readLeaf':case 'leaf':modalLeaf(v);break;
- case 'saveIssue':case 'saveBound':try{if(saveBound(exportData(id==='saveIssue'?[state.issues[v]]:state.issues))===false)throw Error()}catch{flash('未能保存，请允许此页下载文件。')}break;
+ case 'saveIssue':case 'saveBound':{
+ const data=exportData(id==='saveIssue'?[state.issues[v]]:state.issues);
+ if(typeof editionAssets==='undefined')flash('正在取印版…');
+ preparePrint().then(()=>{if(saveBound(data)===false)throw Error()}).catch(()=>flash('保存失败。请检查印版文件或下载权限。'));break
+ }
  default:libraryAction(id,v,value)
  }
 }
@@ -233,8 +254,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
  if(folio.open||zoom.open||home||e.repeat||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
  if(e.key==='Escape'){e.preventDefault();panel('menu');return}
- 
- if(e.key==='ArrowLeft'&&state.view==='proof'&&state.proof)act('prev','')
+
+
 });
 window.addEventListener('pagehide',()=>{if(!home)save()});
 draw()

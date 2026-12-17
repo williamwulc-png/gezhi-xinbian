@@ -93,6 +93,14 @@ function saveBound(data) {
     const name=line(volume.name)||'互相问答';
     const list=volume.pages.filter(f=>f&&typeof f==='object');
     const first=reserve(), rows=[];
+    const lead=positive(list[0]?.n);
+    if(lead && window.storyArt?.[lead]){
+      const front=reserve();
+      const picture=window.storyArt[lead].replace('<svg ', '<svg style="--u:1;" ').replace(/<svg([^>]*)>/, (tag,part)=>tag.includes('xmlns=')?tag:'<svg xmlns="http://www.w3.org/2000/svg"'+part+'>');
+      const artUrl='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(picture.replace(/<svg[^>]*>/,x=>x+'<style>.before{display:none}.revealed{opacity:1}</style>'));
+      sheet(front,issue+'　·　卷首绣像','<div class="woodcut"><h2>'+line(list[0].title)+'</h2><img class="showcase" alt="卷首绣像" src="'+artUrl+'"><p>第'+lead+'则 · 今绘</p></div>','woodcutPage',first);
+      rows.unshift(tocRow(front,'图','卷首绣像'));
+    }
     const head=`${issue}　·　${name}`;
     contents.push(tocRow(first,issue,name));
     for(const [i,f] of list.entries()){
@@ -201,7 +209,7 @@ function saveBound(data) {
 :root{--indigo:#203b46;--ink:#282a28;--rust:#a63724;--soft:#76634d;--paper:#fbf2d9;--line:#a8834d77;--stroke:Ma,KaiTi,serif;--text:Kai,KaiTi,STKaiti,serif}
 *{box-sizing:border-box}body{margin:0;background:#d4ccbc;color:var(--ink);font:20px/1.74 var(--text);padding:0 14px 34px}
 a{color:inherit;text-decoration:none}button{font:inherit;color:inherit}button,a,summary{cursor:pointer}a:hover,summary:hover{text-decoration:underline;text-underline-offset:.22em}
-p,h1,h2,h3,figure,blockquote{margin:0}h1,h2,h3,strong,b{font-weight:400}p,blockquote,h2,li,strong{overflow-wrap:anywhere}
+.woodcut{text-align:center;margin:auto 0}.woodcut img.showcase{display:block;width:100%;height:auto;max-height:145mm;object-fit:contain;margin:1.8em auto}.woodcut p{color:#704a30}p,h1,h2,h3,figure,blockquote{margin:0}h1,h2,h3,strong,b{font-weight:400}p,blockquote,h2,li,strong{overflow-wrap:anywhere}
 main,.toolbar,.legal{width:min(100%,762px);margin:auto}.toolbar{display:flex;align-items:center;justify-content:space-between;font-size:17px;padding:16px 6px}
 .toolbar button{border:0;border-radius:2px;background:var(--indigo);color:#fff1d6;padding:.25em 1.2em}.toolbar button:hover{background:#364e51}
 .leaf{display:flex;flex-direction:column;position:relative;min-height:min(1068px,136vw);padding:6.3% 8%;margin:0 auto 24px;

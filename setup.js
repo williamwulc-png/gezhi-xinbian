@@ -103,7 +103,12 @@ const primaryLink=(s,act,v='')=>mainBtn(act,s+icon('right'),v);
 const cite=(n,what='查原刊')=>link('record',icon('scan')+what,n);
 const who=n=>'<span class="by">'+F(n).who+'　·　第'+n+'则</span>';
 
-const cur=()=>books[state.part]?.[2][state.pos], N=()=>idOf(cur()), done=k=>!!state.answers[k], val=k=>state.answers[k]?.id||'',step=(k=cur())=>state.steps[k]??(state.steps[k]={}),responded=()=>nums.filter(n=>done(n)).length;
+// Work at the desk ends with the reply from Guangdong. Keep the old printed order and honour saves between the last two items.
+function deskOrder(part,answers){
+ const order=books[part][2];
+ return part===5&&!(answers[208]&&!answers[239])?[...order.slice(0,-2),239,208]:order
+}
+const cur=()=>deskOrder(state.part,state.answers)[state.pos], N=()=>idOf(cur()), done=k=>!!state.answers[k], val=k=>state.answers[k]?.id||'',step=(k=cur())=>state.steps[k]??(state.steps[k]={}),responded=()=>nums.filter(n=>done(n)).length;
 const chapter=()=>books[state.part], issueTitle=i=>'第'+SEQ[i]+'期', candidate=k=>chapter()[2].includes(k);
 const lettersOf=i=>books[i][2].filter(n=>n<1000);
 const waiting=()=>sides.filter(([a,b])=>state.started[a]&&!done(b));

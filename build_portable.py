@@ -130,7 +130,7 @@ def main():
             raise ValueError('Unmapped local JS resource in '+doc)
         return t
     def doc(page):
-        t=text(page)
+        t=re.sub(r'([.](?:js|css))\?v=\d+(?=")', r'\1', text(page)).replace('<!--readerBundle-->','<script src="export-art.js"></script>')
         t=SHEETS.sub(lambda m:'<style>'+styles(text(m[1]))+'</style>',t)
         t=styles(t)
         t=ARTREF.sub(lambda m:m[1]+'="'+uri(m[2])+'"',t)
