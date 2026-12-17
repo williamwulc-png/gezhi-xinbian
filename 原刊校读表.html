@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6efdf">
+<title>原刊校读表 · 格致新编</title>
+<link rel="icon" href="art/book.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Wen;src:url(fonts/kai.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Shu;src:url(fonts/ma.woff2) format("woff2");font-display:swap}
+:root{--paper:#fbf6e9;--body:#302b23;--rule:#d5c8af;--grey:#655f52;--teal:#285b54;--red:#9c3726;--cap:76px;--head:Shu,KaiTi,serif}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(#fbf6e9cb,#fbf6e9cb),var(--paper) url("art/fiber.svg");color:var(--body);font:17px/1.55 Wen,KaiTi,serif}
+h1,h2,p{margin:0}
+a,button,input{font:inherit;color:inherit}
+a{color:var(--teal);text-underline-offset:.2em}
+button{cursor:pointer;border:0;background:transparent;padding:0;min-height:40px}
+button:hover:not(:disabled),a:hover{color:var(--red)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,#viewport:focus-visible{outline:3px solid #b0703e;outline-offset:-2px}
+[hidden]{display:none!important}
+header,.identity,.nav,.lane,.tool,.label,.annotation,.tray{display:flex;align-items:center}
+header{height:var(--cap);padding:0 clamp(17px,2.3vw,44px);gap:1em;justify-content:space-between;border-bottom:3px double #b9a887;background:#fcf7eb}
+.identity{gap:.8em}
+.stamp{color:#fff5df;background:var(--red);outline:1px solid #fff5df;outline-offset:-3px;border-radius:3px;font:19px/1 var(--head);text-align:center;padding:5px 7px;transform:rotate(-3deg)}
+h1{font:clamp(26px,2.15vw,39px)/1.3 var(--head);letter-spacing:.08em}
+.identity small{border-left:1px solid var(--rule);padding-left:1.1em;color:var(--grey);font-size:15px}
+.nav{gap:1.15em;color:var(--teal);font-size:16px}
+.nav a{text-decoration:none;border-left:1px solid var(--rule);padding-left:1.15em}
+.nav span{font-size:15px;color:var(--grey);font-variant-numeric:tabular-nums}
+main{display:grid;grid-template-columns:clamp(219px,18.5vw,330px) minmax(380px,37fr) minmax(385px,45fr);height:calc(100vh - var(--cap));height:calc(100dvh - var(--cap))}
+#catalogue,.reading,#facsimile{min-width:0;min-height:0}
+#catalogue{background:#efe7d5ad;display:flex;flex-direction:column;border-right:1px solid var(--rule)}
+.lane{gap:.6em;justify-content:space-between;padding:.95em 1em .48em;font-size:16px;color:var(--grey)}
+.lane b{color:var(--body);font-weight:400;letter-spacing:.12em}
+#query{background:var(--paper);width:calc(100% - 2em);min-height:42px;padding:.41em .64em;border:1px solid #caba9e;border-radius:2px;display:block;font-size:16px;margin:0 1em .7em}
+#items{overflow:auto;scrollbar-width:thin;scrollbar-color:#b4a991 transparent;border-block:1px solid var(--rule);overscroll-behavior:contain}
+.item{display:block;width:100%;text-align:left;border-bottom:1px solid #d7cab293;padding:.55em 1.02em .6em .8em;border-left:4px solid transparent}
+.item span,.item small{display:block}
+.item small{color:var(--grey);font-size:14px}
+.item span{font-size:clamp(16px,1.13vw,21px);line-height:1.35;padding-top:.08em}
+.item[aria-current]{background:#fffaf0;border-left-color:var(--red);color:var(--red)}
+.noresult{margin:1em 1em 8em;color:var(--grey)}
+.noresult button{color:var(--teal);text-decoration:underline}
+.reading{overflow:auto;padding:clamp(20px,2.25vw,45px) clamp(18px,2.5vw,56px) 1.5em;background-color:#fffaf1ad;scrollbar-width:thin}
+#number{color:var(--red);font-size:16px;letter-spacing:.07em}
+h2{font:clamp(27px,2.1vw,42px)/1.35 var(--head);text-wrap:balance;margin:.37em 0 .28em}
+#who{font-size:.94em;color:var(--grey);margin-bottom:1.2em}
+.pair{padding:1em 0 .2em;box-shadow:0 -1px var(--rule)}
+.piece{width:100%;display:block;text-align:left;margin:0 0 1em;padding:.58em .7em .68em;border-left:3px solid #d9cdb6;line-break:strict}
+.piece[aria-pressed="true"]{background:#efe5cd94;border-left-color:var(--red)}
+.piece:hover:not(:disabled){color:inherit;background:#f1e8d4}
+.label{font-size:15px;color:var(--teal);gap:.45em;line-height:1.5}
+.label em{display:inline-block;font-style:normal;color:var(--teal);font-size:14px;border:1px solid;padding:0 .24em}
+.piece[aria-pressed="true"] .label em{color:#fff;background:var(--red);border-color:var(--red)}
+.label .which{margin-left:auto;font-size:14px;white-space:nowrap}
+.source,.trans{display:block}
+.source{font-size:clamp(19px,1.47vw,27px);line-height:1.75;margin:.32em 0 .38em;letter-spacing:.025em}
+.trans{font-size:clamp(16px,1.19vw,21px);color:#505b52;line-height:1.65}
+.trans:before{content:"译";display:inline;color:var(--teal);margin-right:.5em}
+.annotation{border-block:1px solid var(--rule);align-items:start;padding-block:.8em;font-size:16px;gap:.65em}
+.annotation strong{font-weight:400;color:var(--red);white-space:nowrap}
+.usage{color:var(--grey);font-size:14px;line-height:1.7;margin:1em 0}
+#facsimile{border-left:1px solid var(--rule);display:flex;flex-direction:column;background:#2b3532;color:#f5ead2}
+.tray,.tool{justify-content:space-between;gap:.6em;flex-wrap:wrap;padding:.62em 1.05em;font-size:16px}
+.tray a,.tool a{color:#f3d49d;white-space:nowrap}
+#viewport{flex:1;position:relative;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-color:#9c9686 #1c211e;scrollbar-width:thin;background-color:#162320;touch-action:pan-x pan-y pinch-zoom;cursor:grab}
+#viewport.drag{cursor:grabbing}
+#sheet{position:relative;margin:0 auto}
+#image{display:block;width:100%;height:auto;user-select:none;pointer-events:none}
+#strips{position:absolute;inset:0;pointer-events:none}
+#strips span{position:absolute;background:#dd862522;outline:1.5px solid #ad3819;border-radius:1px}
+#strips span:first-child:before{content:"";position:absolute;background:#a12f1e;width:.64em;height:.64em;transform:translate(-50%,-50%) rotate(45deg);left:50%;box-shadow:0 0 0 1px #ffe5b5}
+.tool{font-size:15px;padding-block:.4em}
+.tool button{padding-inline:.5em}
+.tool button:hover:not(:disabled){color:#fff0bd;text-decoration:underline}
+.tool button:disabled{opacity:.53}
+#zoom{display:flex;gap:.15em;align-items:center}
+#zoom button{font-size:20px;line-height:1;min-width:40px}
+#zoom output{width:3.6em;text-align:center;font-variant-numeric:tabular-nums}
+#status{color:#f3d49d;padding:2em}
+.small,.mobile-note{display:none}
+#veil{border:0;position:fixed;inset:0;background:#130f0cb3;z-index:4}
+@media(max-width:1060px){
+ main{grid-template-columns:47fr 53fr}
+ #catalogue{position:fixed;z-index:6;inset:0 auto 0 0;width:min(85vw,340px);background:#f4ecdc;box-shadow:5px 0 20px #1a100b44}
+ #catalogue:not(.shown){display:none}
+ .small{display:inline-flex;align-items:center;justify-content:center}
+ .identity small{display:none}
+ #openIndex{padding-right:1em;border-right:1px solid var(--rule)}
+ .lane{padding-top:.55em}
+}
+@media(max-width:760px){
+ :root{--cap:58px}
+ body{font-size:16px}
+ header{padding-inline:4%;gap:.5em}
+ h1{font-size:22px;letter-spacing:0}
+ .identity{gap:.45em}
+ .stamp{font-size:13px;padding:4px 6px}
+ .nav{gap:.45em;font-size:15px}
+ .nav a{display:none}
+ #openIndex{padding-right:.48em}
+ #count{font-size:13px}
+ main{display:flex;flex-direction:column;height:auto;min-height:calc(100dvh - var(--cap))}
+ .reading{display:contents}
+ .intro{order:1;padding:13px 4% 10px;display:flex;flex-direction:column;gap:.3em}
+ #number{font-size:14px}
+ h2{font-size:24px;margin:0}
+ #who{margin:0;font-size:14px}
+ .pair{order:2;padding:.45em 4% 0}
+ .mobileChoices{display:flex;gap:1em;justify-content:start;margin-bottom:.2em;border-bottom:1px solid var(--rule)}
+ .mobileChoices button{border-bottom:2px solid transparent;font-size:16px}
+ .mobileChoices button[aria-pressed="true"]{border-color:var(--red);color:var(--red)}
+ .piece{margin:0 0 .55em;padding:.45em .64em}
+ .piece[aria-pressed="false"]{display:none}
+ .label{font-size:14px}.source{font-size:18px;line-height:1.56}.trans{font-size:16px;line-height:1.56}
+ #facsimile{order:3;height:clamp(307px,49dvh,565px);border:none}
+ .tray,.tool{font-size:14px;gap:.35em;padding-inline:.7em}
+ .tool{padding-block:.12em}
+ .annotation{order:4;margin-inline:4%;border-top:0}
+ .usage{order:5;margin-inline:4%}
+ .mobile-note{display:inline-block;margin-top:.7em}
+}
+#cycle{color:#f6e2b5;min-height:32px;padding:0 .55em;background:#ffffff10;border-radius:2px}
+@media(max-width:760px){
+ .identity,.nav,.nav button{white-space:nowrap}
+ .nav{gap:.6em}
+ .tray{padding-block:.32em}
+ .tray,.tool{gap:.25em}
+}
+@media(max-width:495px){
+ #count{display:none}
+ h1{font-size:20px}
+ .identity{gap:.32em}
+ .stamp{font-size:12px}
+}
+@media(max-width:412px){.stamp{display:none}}
+@media(max-width:389px){
+ .stamp,#count{display:none}
+ h1{font-size:21px}
+ .tool button{padding-inline:.3em}
+ .nav{gap:.52em}
+}
+@media(min-width:761px){.mobileChoices{display:none}}
+@media print{
+ @page{size:A4;margin:14mm}
+ body{background:#fff;font-size:13pt}
+ header{height:22mm}
+ .nav,#cycle,#catalogue,.small,.tool,.mobileChoices,.usage .mobile-note,#veil{display:none!important}
+ main{display:grid;grid-template-columns:50fr 50fr;height:auto}
+ .reading{display:block;padding:5mm 4mm 4mm 0;overflow:visible}
+ #facsimile{height:auto;display:block;background:none;color:#333;border:none}
+ #facsimile a{color:#333}
+ #viewport{overflow:visible;display:block}
+ #sheet{width:100%!important}
+ .source{font-size:13pt}.trans,.label{font-size:11pt}
+ #strips span{border:1px solid #ae3225}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="identity"><span class="stamp" aria-hidden="true">格致<br>彙編</span><h1>原刊校读表</h1><small>互相问答　·　选录二十八则</small></div>
+ <nav class="nav" aria-label="切换来信">
+  <button id="openIndex" class="small" aria-controls="catalogue" aria-expanded="false">查目录</button>
+  <button id="prev">‹ 上则</button><span id="count"></span><button id="next">下则 ›</button>
+  <a href="./index.html">回到案桌</a>
+ </nav>
+</header>
+<main>
+ <div id="veil" hidden></div>
+ <aside id="catalogue" aria-label="原号目录">
+  <div class="lane"><b>原号目录</b><span id="matches" aria-live="polite"></span><button id="closeIndex" class="small">收起 ×</button></div>
+  <input id="query" type="search" placeholder="搜原号、题名或来信人" aria-label="按原号、题名或来信人检索">
+  <div id="items"></div>
+ </aside>
+ <article class="reading" id="text">
+  <div class="intro" aria-live="polite"><div id="number"></div><h2 id="title"></h2><div id="who"></div></div>
+  <div class="pair">
+   <div class="mobileChoices"><button id="qTab">问与来意</button><button id="aTab">原刊答文</button></div>
+   <button class="piece" id="q" type="button" aria-controls="facsimile"></button>
+   <button class="piece" id="a" type="button" aria-controls="facsimile"></button>
+  </div>
+  <div class="annotation"><strong>校记</strong><p id="note"></p></div>
+  <p class="usage">点选问答，按朱框核对原刊。题名今拟，引文标点今加，异体字酌归通行繁体。白话为今译。刊载文字可能经编辑摘述，旧说仅供历史阅读。<br><a class="mobile-note" href="./index.html">回到案桌</a></p>
+ </article>
+ <section id="facsimile" aria-label="书影核对">
+  <div class="tray"><span id="folio" aria-live="polite"></span><button id="cycle" hidden title="依次定位后续字列">下一列</button><a id="source" target="_blank" rel="noopener">原扫描件 ↗</a></div>
+  <div id="viewport" tabindex="0" aria-label="原刊图像，可拖动或滚动">
+   <div id="sheet"><img id="image" draggable="false" alt=""><div id="strips" aria-hidden="true"></div></div>
+   <p id="status" hidden>书影加载失败。请检查同目录的 pages 文件夹，或打开原扫描件。</p>
+  </div>
+  <div class="tool">
+    <button id="focus">定位</button><button id="fit">整页</button><button id="toggle" aria-pressed="true">隐去朱框</button>
+    <div id="zoom"><button id="minus" aria-label="缩小">−</button><output id="scale"></output><button id="plus" aria-label="放大">＋</button></div>
+    <a id="page" target="_blank" rel="noopener">书影 ↗</a>
+  </div>
+ </section>
+</main>
+<script src="collection.js"></script>
+<script src="extras.js"></script>
+<script>const readings = {};</script>
+<script src="texts1.js"></script>
+<script src="texts2.js"></script>
+<script src="texts3.js"></script>
+<script src="focus.js"></script>
+<script>
+'use strict';
+const pageUrl=p=>window.embeddedPage?window.embeddedPage(p):'pages/'+p+'.jpg';
+const byId=id=>document.getElementById(id);
+const entries=[...letters,...extraLetters].filter(e=>readings[e.n]).sort((a,b)=>a.n-b.n);
+const credits=e=>e.n===201?'署名待考':e.who;
+const indexOfNo=new Map(entries.map((e,i)=>[e.n,i]));
+const tabs=['q','a'];
+const view=byId('viewport'),sheet=byId('sheet'),image=byId('image'),strips=byId('strips');
+const modalLayout=matchMedia('(max-width:1060px)'),phoneLayout=matchMedia('(max-width:760px)');
+let active=0,part='q',lastPage=0,position=[],mode='focus',drag,results=[],column=0;
+function node(tag,cls,txt){
+ const el=document.createElement(tag);el.className=cls;
+ if(txt!==undefined)el.textContent=txt;
+ return el
+}
+function showIndex(open){
+ if(!modalLayout.matches)open=false;
+ byId('catalogue').classList.toggle('shown',open);
+ byId('openIndex').setAttribute('aria-expanded',String(open));
+ byId('veil').hidden=!open;
+ for(const key of ['text','facsimile'])byId(key).inert=open;
+ if(open){
+  byId('closeIndex').focus({preventScroll:true});centerItem()
+ }
+}
+function centerItem(){
+ const current=byId('items').querySelector('[aria-current]');
+ if(current)current.scrollIntoView({block:'nearest',inline:'nearest'})
+}
+function list(){
+ const s=byId('query').value.trim().normalize('NFKC');
+ const num=s.match(/^(?:第|#)?\s*(\d+)\s*[则則号號]?$/);
+ const area=byId('items');
+ results=entries.filter(e=>!s||(num?e.n===Number(num[1]):[e.title,credits(e),readings[e.n].q,readings[e.n].a,readings[e.n].qt,readings[e.n].at].some(v=>v.includes(s))));
+ byId('matches').textContent=results.length+' 则';
+ area.replaceChildren();
+ for(const item of results){
+  const b=node('button','item');b.dataset.n=item.n;
+  if(item.n===entries[active].n)b.setAttribute('aria-current','true');
+  b.append(node('small','','第'+item.n+'则　'+credits(item)),node('span','',item.title));
+  b.onclick=()=>select(indexOfNo.get(item.n),'q');
+  area.append(b)
+ }
+ if(!results.length){
+  const p=node('p','noresult','本表只收试玩选读的 28 则。');
+  const clear=node('button','','清空检索');clear.onclick=()=>{byId('query').value='';list();centerItem();byId('query').focus()};
+  p.append(document.createElement('br'),clear);area.append(p)
+ }
+ area.scrollTop=0
+}
+function passage(k,r){
+ const chosen=part===k,el=byId(k),q=k==='q';
+ el.setAttribute('aria-pressed',String(chosen));
+ byId(k+'Tab').setAttribute('aria-pressed',String(chosen));
+ const line=node('span','label');
+ line.append(node('em','',q?(r.kind==='来函节录'?'問':'記'):'答'),node('span','',q?r.kind:'答文节录'),node('span','which','合订第 '+r[k+'p']+' 页 '+(chosen?'◆':'›')));
+ const original=node('span','source',r[k]);original.lang='zh-Hant';
+ el.replaceChildren(line,original,node('span','trans',r[k+'t']))
+}
+function select(i,k,update=true){
+ if(i<0||i>=entries.length||i===undefined)return;
+ const entry=entries[i],r=readings[entry.n],changing=active!==i;
+ const indexOpen=!byId('veil').hidden;
+ if(indexOpen)showIndex(false);
+ if(indexOpen)byId('openIndex').focus({preventScroll:true});
+ active=i;part=k;
+ const key=entry.n,rec=archive.find(a=>a.id===key);
+ byId('title').textContent=entry.title;
+ byId('number').textContent='第'+key+'则　·　'+(rec.parts.length===1?rec.parts[0].issue:rec.parts[0].issue+'问、第三卷答');
+ byId('who').textContent=credits(entry);
+ byId('note').textContent=r.check;
+ byId('count').textContent=(i+1)+' / '+entries.length;
+ byId('prev').disabled=i===0;byId('next').disabled=i===entries.length-1;
+ for(const side of tabs)passage(side,r);
+ if(!results.some(e=>e.n===key)){byId('query').value='';list()}
+ for(const el of byId('items').querySelectorAll('.item')){
+  if(Number(el.dataset.n)===key)el.setAttribute('aria-current','true');else el.removeAttribute('aria-current')
+ }
+ if(changing||indexOpen){window.scrollTo(0,0);byId('text').scrollTop=0}
+ if(!modalLayout.matches)centerItem();
+ const p=r[k+'p'],s=sources[p-1],name=s.src==='g0'||s.src==='g1'?'哈佛藏本':'国图藏本';
+ byId('folio').textContent=name+' · 扫描 '+s.page+' 页';
+ byId('source').href=s.url;
+ const local=pageUrl(p);byId('page').href=local;
+ image.alt='《格致汇编》第'+key+'则'+(part==='q'?'来文':'答语')+'所在书影';
+ position=window.highlights[key][k];column=0;refreshCycle();
+ strips.replaceChildren(...position.map(([l,t,w,h])=>{
+  const pos=node('span','');
+  pos.style.cssText='left:'+l+'%;top:'+t+'%;width:'+w+'%;height:'+h+'%';return pos
+ }));
+ setMarks(true);mode='focus';
+ if(p!==lastPage){
+  lastPage=p;byId('status').hidden=true;sheet.hidden=false;sheet.style.visibility='hidden';
+  image.src=local
+ }else center();
+ if(update){try{history.replaceState(null,'','#'+key+'-'+part)}catch{}}
+ if(!phoneLayout.matches){
+  const b=byId(k).getBoundingClientRect(),a=byId('text').getBoundingClientRect();
+  if(b.bottom>a.bottom||b.top<a.top)byId(k).scrollIntoView({block:'nearest'})
+ }
+}
+function refreshCycle(){
+ byId('cycle').hidden=position.length<2;
+ byId('cycle').textContent=column===position.length-1?'回首列':'下一列 ›'
+}
+byId('cycle').onclick=()=>{column=(column+1)%position.length;refreshCycle();mode='focus';setMarks(true);center()};
+function setMarks(show){
+ strips.hidden=!show;
+ byId('toggle').textContent=show?'隐去朱框':'显示朱框';
+ byId('toggle').setAttribute('aria-pressed',String(show))
+}
+function fitted(){return Math.max(1,Math.floor(Math.min(view.clientWidth,view.clientHeight*image.naturalWidth/image.naturalHeight)))}
+function width(w){
+ const min=fitted(),max=image.naturalWidth*2.5;
+ const size=Math.max(min,Math.min(max,w));
+ sheet.style.width=Math.round(size)+'px';
+ byId('scale').textContent=Math.round(100*size/image.naturalWidth)+'%';
+ byId('plus').disabled=size>=max-.5;
+ byId('minus').disabled=size<=min+.5
+}
+function center(){
+ if(!image.complete||!image.naturalWidth)return;
+ sheet.style.visibility='visible';
+ if(mode==='fit'){width(fitted());view.scrollTo(0,0);return}
+ const [left,top,w,h]=position[column];
+ width((phoneLayout.matches?30:34)*100/w);
+ const targetY=sheet.offsetHeight*top/100-Math.max(20,(view.clientHeight-Math.min(.81*view.clientHeight,h*sheet.offsetHeight/100))/2);
+ view.scrollTo(sheet.offsetWidth*(left+w/2)/100-view.clientWidth*.58,targetY)
+}
+function scale(factor){
+ if(!image.complete||!image.naturalWidth)return;
+ mode='custom';
+ const x=(view.scrollLeft+Math.min(view.clientWidth,sheet.offsetWidth)/2)/sheet.offsetWidth;
+ const y=(view.scrollTop+Math.min(view.clientHeight,sheet.offsetHeight)/2)/sheet.offsetHeight;
+ width(sheet.offsetWidth*factor);
+ view.scrollTo(x*sheet.offsetWidth-view.clientWidth/2,y*sheet.offsetHeight-view.clientHeight/2)
+}
+function route(){
+ const id=location.hash.match(/^#(\d+)(?:-(q|a))?$/);
+ const params=new URLSearchParams(location.search);
+ select(indexOfNo.get(Number(id?id[1]:params.get('n')))??0,(id?id[2]:params.get('part'))==='a'?'a':'q',false)
+}
+image.onload=center;
+image.onerror=()=>{sheet.hidden=true;byId('status').hidden=false};
+view.onpointerdown=e=>{
+ if(e.pointerType!=='mouse'||e.button!==0||e.target===view)return;
+ drag={x:e.clientX,y:e.clientY,left:view.scrollLeft,top:view.scrollTop};
+ view.classList.add('drag');view.setPointerCapture(e.pointerId)
+};
+view.onpointermove=e=>{if(drag)view.scrollTo(drag.left+drag.x-e.clientX,drag.top+drag.y-e.clientY)};
+view.onlostpointercapture=view.onpointercancel=view.onpointerup=()=>{drag=null;view.classList.remove('drag')};
+byId('openIndex').onclick=()=>showIndex(true);
+byId('closeIndex').onclick=byId('veil').onclick=()=>{showIndex(false);byId('openIndex').focus()};
+byId('query').oninput=list;
+byId('query').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&results.length){select(indexOfNo.get(results[0].n),'q');centerItem()}};
+byId('prev').onclick=()=>select(active-1,'q');
+byId('next').onclick=()=>select(active+1,'q');
+for(const k of tabs)byId(k+'Tab').onclick=byId(k).onclick=()=>select(active,k);
+byId('toggle').onclick=()=>setMarks(strips.hidden);
+byId('fit').onclick=()=>{mode='fit';center()};
+byId('focus').onclick=()=>{mode='focus';column=0;refreshCycle();setMarks(true);center()};
+byId('minus').onclick=()=>scale(.76);
+byId('plus').onclick=()=>scale(1/.76);
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!byId('veil').hidden){showIndex(false);byId('openIndex').focus()}
+});
+modalLayout.addEventListener('change',()=>showIndex(false));
+new ResizeObserver(()=>{if(mode!=='custom')center()}).observe(view);
+window.addEventListener('hashchange',route);
+list();route();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+/预览/
+/pages/math-answer.jpg
+/pages/math-question.jpg
+/pages/notice.jpg
+*.json
+*.part
+__pycache__/
