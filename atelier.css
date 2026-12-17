@@ -410,7 +410,16 @@ body.still *:before,body.still *:after{animation:none!important}
 #paper .caseFile:has(.joinQuotes) .plateau{margin:auto}
 .miniBound img.illustration,.chip.front img.illustration,.drawer .threadPin img.illustration{background:#f2dbad;border-radius:50%;padding:3px}
 #inside:has(.proofBody,.cited) .pagination{position:sticky;bottom:0;background:#f8e9c6;box-shadow:0 0 0 6px #f8e9c6}
-@media(min-width:851px){.caseFile.found:has(.commitLine) .plateau{max-width:max(402px,calc((100dvh - 389px)*1.58))}}
+@media(min-width:851px){
+ #paper .caseFile.found:has(.commitLine,.routes) .plateau{max-width:max(402px,calc((100dvh - 389px)*1.58))}
+ #paper .caseFile.found:has(.commitLine,.routes) .writing p{min-height:2.94em}
+ #paper .caseFile.found :is(.commitLine,.routes){min-height:3em}
+ #paper .commitLine button:last-child{min-height:3.3em;min-width:9em}
+}
+.proofRows{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.4em .85em;text-align:left;padding:.35em 0}
+.proofRows span{color:#8a381f;font-size:.82em}
+.proofRows b{font-weight:normal}
+@media(max-width:520px){#paper .proofRows{font-size:.82em;gap:.3em .45em}}
 #paper .lostPaper strong{font-size:min(3.1dvh,3.65vw,32px);line-height:1.7;letter-spacing:.04em}
 @media(max-width:850px){#paper .lostPaper strong{font-size:min(3.95vw,2.4dvh,22px)}}
 @media(max-width:430px) and (max-height:780px){
@@ -434,3 +443,4 @@ body.still *:before,body.still *:after{animation:none!important}
  #paper.end .dedication{margin-block:.15em}
  #paper.end .finishPoem p{margin:.13em}
 }
+@media(max-width:520px){#paper.proof:has(.proofRows) h2{font-size:1.19em}}

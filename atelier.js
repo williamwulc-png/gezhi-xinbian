@@ -333,7 +333,8 @@ function lostLeaf(){
 function termJob(){
  if(state.part===1){
   const fix=val(46)==='fix';
-  return ['校改排字房送来的样条',fix?'排字房照录了“一兩五錢有餘”。与你的改答相符吗？':'排字房把原答换成了“十五两二钱一分”。这样还能叫照录吗？',['照此盖印',fix?'换成复算数':'复原刊本异文'],1,46,'a',fix?'你先前已决定按复算数改答。':'照录须保留原文。复算数可以放在校记里。']
+  const defer=val(46)==='defer',printed=fix||defer?'一兩五錢有餘':'十五兩二錢一分';
+  return ['核对样条 · '+(fix?'按复算改答':defer?'照录，合订时再核':'照录，另附校记'),'<div class="proofRows"><span>原刊</span><b>各人應出銀一兩五錢有餘</b><span>样条</span><b>各人應出銀'+printed+'</b></div>',['照此盖印','退回重排'],defer?0:1,46,'a',fix?'你的复算数是十五两二钱一分。':'照录须保留原文，复算数另记。']
  }
  if(state.part===4){
  const pr=val(155)==='promise',gr=val(156)==='promise';
