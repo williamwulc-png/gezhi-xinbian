@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="850" preserveAspectRatio="none" viewBox="0 0 1200 850">
+<defs>
+<filter id="wood" x="0" y="0" width="100%" height="100%">
+ <feTurbulence type="fractalNoise" baseFrequency=".004 .23" numOctaves="3" seed="38" stitchTiles="stitch" result="f"/>
+ <feColorMatrix values=".52 .72 .22 0 -.25  .42 .62 .20 0 -.17 .3 .45 .3 0 -.12 0 0 0 0 1" in="f" result="fibers"/>
+ <feTurbulence type="fractalNoise" baseFrequency=".004 .022" numOctaves="4" seed="8" stitchTiles="stitch" result="w"/>
+ <feDisplacementMap in="fibers" in2="w" scale="42" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<filter id="k" x="-40%" y="-40%" width="180%" height="180%"><feTurbulence type="fractalNoise" baseFrequency=".005 .055" seed="11" numOctaves="2" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="16" xChannelSelector="R" yChannelSelector="G"/></filter>
+<g id="knot" fill="none" stroke="#392414" filter="url(#k)">
+ <ellipse rx="228" ry="38"/><ellipse rx="181" ry="30"/><ellipse rx="176" ry="28"/><ellipse rx="133" ry="25"/><ellipse rx="79" ry="18"/><ellipse rx="66" ry="14"/><ellipse rx="44" ry="10"/><ellipse rx="28" ry="7" fill="#382013"/>
+</g></defs>
+<path d="M0 0H1200V850H0Z" fill="#8e5334" filter="url(#wood)"/>
+<g opacity=".45"><use href="#knot" transform="translate(9 595)scale(1.25 1)"/><use href="#knot" transform="translate(920 181)scale(1.5 .92)"/><use href="#knot" transform="translate(647 775)scale(2 1.25)"/><use href="#knot" transform="translate(260 250)scale(2.2 .7)"/></g>
+</svg>

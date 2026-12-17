@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180">
+<defs>
+ <radialGradient id="wash" cx=".62" cy=".27" r=".73"><stop stop-color="#dcaa50" stop-opacity=".63"/><stop offset=".8" stop-color="#d7a353" stop-opacity=".21"/><stop offset="1" stop-color="#ce9847" stop-opacity=".07"/></radialGradient>
+ <linearGradient id="note" x2=".8" y2="1"><stop stop-color="#fff1c6"/><stop offset=".71" stop-color="#edce90"/><stop offset="1" stop-color="#ce9d59"/></linearGradient>
+ <linearGradient id="frame" x2=".25" y2="1"><stop stop-color="#774125"/><stop offset=".48" stop-color="#4b2718"/><stop offset="1" stop-color="#40241a"/></linearGradient>
+ <radialGradient id="bead" cx=".32" cy=".26" r=".77"><stop stop-color="#826849"/><stop offset=".35" stop-color="#473a29"/><stop offset=".82" stop-color="#22201a"/><stop offset="1" stop-color="#131511"/></radialGradient>
+ <linearGradient id="axle"><stop stop-color="#5a311e"/><stop offset=".46" stop-color="#c0894a"/><stop offset="1" stop-color="#543223"/></linearGradient>
+ <filter id="dry" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" seed="17" baseFrequency=".26" numOctaves="3" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+ <g id="ball">
+  <path d="M-6.15 0Q-5.45-3.55 0-3.55T6.15 0Q5.4 3.9 0 3.9T-6.15 0" fill="url(#bead)" stroke="#241e16" stroke-width=".5"/>
+  <path d="M-4.2-.9Q-3-2.4-.7-2.4" fill="none" stroke="#edc57b" stroke-width=".85" stroke-linecap="round" opacity=".68"/>
+ </g>
+ <g id="five"><use href="#ball"/><use href="#ball" y="8"/><use href="#ball" y="16"/><use href="#ball" y="24"/><use href="#ball" y="32"/></g>
+ <g id="shaft"><rect x="-1.65" y="4" width="3.3" height="85" fill="url(#axle)"/><use href="#ball" y="10"/></g>
+ <g id="free"><use href="#shaft"/><use href="#ball" y="18"/><use href="#five" y="51"/></g>
+ <g id="one"><use href="#shaft"/><use href="#ball" y="18"/><use href="#ball" y="39"/><use href="#ball" y="59"/><use href="#ball" y="67"/><use href="#ball" y="75"/><use href="#ball" y="83"/></g>
+ <g id="nine"><use href="#shaft"/><use href="#ball" y="25"/><use href="#ball" y="39"/><use href="#ball" y="47"/><use href="#ball" y="55"/><use href="#ball" y="63"/><use href="#ball" y="83"/></g>
+ <g id="corner"><path d="M0 0H16L12 5H5V12L0 16Z" fill="#b27c3b" stroke="#40251a" stroke-width=".6"/><path d="M1 13V1H14" stroke="#e5b261" fill="none" stroke-width=".9"/><circle cx="2.9" cy="3" r="1.15" fill="#4c2d1d"/></g>
+</defs>
+<g filter="url(#dry)"><circle cx="96" cy="87" r="73" fill="url(#wash)"/>
+<path d="M13 151Q65 128 146 136L196 145L149 149L187 151L80 159L51 162Z" fill="#7b4d29" opacity=".22"/>
+<path d="M3 151L47 147M17 158L114 155M41 164L80 162M146 151L196 145" stroke="#64401f" opacity=".5"/></g>
+<g transform="rotate(13 141 76)">
+ <path d="M101 28L176 24L185 117L178 125L109 128Z" fill="#6b3a18" opacity=".24"/>
+ <path d="M99 26L174 21L180 111L169 121L106 124Z" fill="url(#note)" stroke="#9f6a32" stroke-width="1.1"/>
+ <path d="M169 121L166 110L180 111Z" fill="#fbe4b1" stroke="#ab7540"/>
+ <g transform="rotate(-4 130 70)">
+ <path d="M108 30H170V107H108ZM122 30V107M138 30V107M154 30V107" stroke="#a9502e" stroke-width=".65" opacity=".48" fill="none"/>
+ <g fill="#36251a" opacity=".9" filter="url(#dry)">
+  <path d="M155 35L158 36L168 35L167 44L165 43L158 44L157 45ZM158 37L159 42L165 41L166 37Z" fill-rule="evenodd"/>
+  <path d="M161 36L164 36L162 49L161 50ZM158 39L166 38V40H158Z"/>
+  <path d="M156 54L167 53Q156 65 159 65Q168 67 168 60Q173 71 157 67Q152 65 164 55L157 57Z"/>
+  <path d="M140 35L151 33L149 36L141 37ZM140 40L151 38L150 41L142 42ZM143 37L146 37L145 51L143 48ZM148 37Q151 49 143 53Q147 46 148 37M141 55L150 54L150 57L140 58ZM142 60L151 60L149 62L142 63ZM141 66L149 65L151 67L144 68ZM123 36L136 34L133 37L124 38Z"/>
+ </g>
+ <g transform="translate(-47 -50) rotate(-7 162 89)" fill="none" stroke="#ae4025" stroke-width="1.45"><rect x="156" y="82" width="12" height="15" rx=".8"/><path d="M159 85V94H161V87H163V94H165V85H162"/></g>
+ </g>
+</g>
+<g transform="translate(10 66) rotate(-10) skewX(4)">
+ <path d="M0 1L141 1L146 7V97H4L0 91Z" fill="#281a13" stroke="#201a12" stroke-width="1.4"/>
+ <path d="M0 91H141L146 97H5Z" fill="#482d1d"/><path d="M1 93H82M91 93H138" fill="none" stroke="#8c5730"/>
+ <rect width="141" height="92" rx="2" fill="url(#frame)" stroke="#241811" stroke-width="1.4"/>
+ <path d="M6 6H135V86H6Z" fill="#cea661" stroke="#251d15" stroke-width="1.2"/>
+ <path d="M6 6H135V10H10V86H6Z" fill="#512f1e" opacity=".77"/>
+ <use href="#free" x="14.5"/><use href="#one" x="28.5"/><use href="#free" x="42.5"/>
+ <use href="#nine" x="56.5"/><use href="#one" x="70.5"/><use href="#free" x="84.5"/>
+ <use href="#nine" x="98.5"/><use href="#free" x="112.5"/><use href="#free" x="126.5"/>
+ <path d="M5 29H136V35H5Z" fill="#3d2218" stroke="#271509" stroke-width="1"/>
+ <path d="M13 1.6H129M6 30H136M8 87.5H133" stroke="#bd7d46" stroke-width="1"/>
+ <path d="M6 32H135" stroke="#844325" stroke-width=".6"/>
+ <g fill="#e1ac63"><circle cx="28.5" cy="32" r="1.4"/><circle cx="70.5" cy="32" r="1.4"/><circle cx="112.5" cy="32" r="1.4"/></g>
+ <use href="#corner"/><use href="#corner" transform="translate(141)scale(-1 1)"/><use href="#corner" transform="translate(0 92)scale(1 -1)"/><use href="#corner" transform="translate(141 92)scale(-1 -1)"/>
+</g>
+</svg>

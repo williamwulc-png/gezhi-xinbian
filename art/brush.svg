@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="68" viewBox="0 0 540 68">
+<defs>
+<linearGradient id="b" x2="0" y2="1"><stop stop-color="#4e260d"/><stop offset=".12" stop-color="#94501c"/><stop offset=".27" stop-color="#c98534"/><stop offset=".39" stop-color="#f6c06b"/><stop offset=".49" stop-color="#e2a147"/><stop offset=".78" stop-color="#a36020"/><stop offset=".91" stop-color="#673415"/><stop offset="1" stop-color="#341508"/></linearGradient>
+<linearGradient id="ink" x2="0" y2="1"><stop stop-color="#180f09"/><stop offset=".29" stop-color="#5f4d3b"/><stop offset=".4" stop-color="#8e8175"/><stop offset=".48" stop-color="#493728"/><stop offset=".77" stop-color="#201611"/><stop offset="1" stop-color="#0e0906"/></linearGradient>
+<linearGradient id="hair"><stop stop-color="#0b0a08"/><stop offset=".31" stop-color="#1f1b18"/><stop offset=".58" stop-color="#544638"/><stop offset=".76" stop-color="#b39873"/><stop offset="1" stop-color="#e2bb83"/></linearGradient>
+<linearGradient id="g" x2="0" y2="1"><stop stop-color="#8d541e"/><stop offset=".36" stop-color="#ffdf97"/><stop offset=".9" stop-color="#996228"/></linearGradient>
+</defs>
+<path d="M491 33Q554 14 530 35Q521 43 492 35" fill="none" stroke="#392616" stroke-width="3"/>
+<path d="M1 38C24 37 35 23 53 19C64 16 74 18 90 19L90 47C65 56 33 33 1 38" fill="url(#hair)"/>
+<g stroke="#ecd2a2" stroke-width="1.3" opacity=".39" fill="none"><path d="M26 35Q56 22 88 25M37 34Q68 30 87 33M18 36Q42 32 65 23M48 29Q75 20 90 22"/></g>
+<path d="M22 37Q43 31 73 40L90 40V49C61 52 37 33 1 38Z" fill="#150e07" opacity=".46"/>
+<path d="M82 16L473 20V48L82 52Z" fill="url(#b)" stroke="#51280e"/>
+<path d="M78 14H126V54H78Q73 34 78 14M455 19H491Q510 34 491 49H455Z" fill="url(#ink)" stroke="#211510"/>
+<path fill="url(#g)" d="M80 15H85V53H80ZM117 15H121V53H117ZM130 16H136V52H130ZM460 19H465V49H460ZM485 19H489V49H485Z"/>
+<path d="M165 18L399 21M148 41L330 42M298 46H420M224 37H260" stroke="#5a280c" stroke-opacity=".4"/>
+<path d="M425 19Q418 34 425 49M427 19Q421 34 427 49M202 17Q197 34 202 51" stroke="#68310b" stroke-width="2.5" opacity=".68"/>
+<path d="M203 17Q199 34 203 51M430 19Q424 34 430 49" stroke="#ffcf6d" opacity=".8"/>
+</svg>
