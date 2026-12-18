@@ -40,7 +40,7 @@ function bookmark(id,withText=false){
  return `<button type="button" data-save="${id}" class="bookmark${on?' on':''}" aria-pressed="${on}" title="${title}" aria-label="${title} · ${numberOf(byId(id))}">${icon('mark')}${withText?`<span>${on?'已收藏':'收藏'}</span>`:''}</button>`
 }
 const converted=Array.from(exhibit.toChars),cc=new Map(Array.from(exhibit.fromChars).map((ch,i)=>[ch,converted[i]]));
-for(const [a,b] of Object.entries({'猫':'猫','鑑':'鉴','鑒':'鉴','舘':'馆','響':'响','綠':'绿','靑':'青','爲':'为','啓':'启','圗':'图','甁':'瓶','彚':'汇','氷':'冰','麽':'么','衞':'卫','裏':'里','刋':'刊','臺':'台'}))cc.set(a,b);
+for(const [a,b] of Object.entries({'猫':'猫','鑑':'鉴','鑒':'鉴','舘':'馆','響':'响','綠':'绿','靑':'青','爲':'为','啓':'启','圗':'图','甁':'瓶','彚':'汇','氷':'冰','麽':'么','衞':'卫','裏':'里','刋':'刊','臺':'台','窓':'窗','卽':'即','眞':'真','歴':'历','畧':'略','濶':'阔'}))cc.set(a,b);
 const simplify=s=>Array.from(s,c=>cc.get(c)||c).join('').toLowerCase();
 const searchable=catalogue.map(r=>({r,title:simplify(r.title),texts:r.parts.map(v=>simplify(v.text)),
  other:simplify([r.parts.map(v=>v.issue).join('|'),...(readings[r.id]?['q','qt','a','at'].map(k=>readings[r.id][k]):[])].join('|'))}));
@@ -75,7 +75,7 @@ function queryFor(o){
 }
 const letterURL=(id,opts={},part=0)=>'#/letter/'+id+queryFor({...opts,part});
 const listURL=opts=>'#/all'+queryFor(opts);
-const tagChoices=[['','全部来信'],['respond','读者接续'],['links','后续与互引'],['again','分期刊答'],['gloss','附白话对译'],['repeat','原刊重号'],['more','关联图文'],['extra','无号回函'],['marks','我的书签']];
+const tagChoices=[['','全部来信'],['respond','读者接续'],['links','后续与互引'],['again','分期刊答'],['game','游戏选文'],['repeat','原刊重号'],['more','关联图文'],['extra','无号回函'],['marks','我的书签']];
 function matched(o){
  const {number,words}=queryInfo(o.q);
  return searchable.filter(({r,title,texts,other})=>{
@@ -85,6 +85,7 @@ function matched(o){
    case 'respond':if(!seenLinks.has(r.id))return false;break;
    case 'links':if(!lettersWithLinks.has(r.id))return false;break;
    case 'again':if(r.parts.length<2)return false;break;
+   case 'game':if(!window.legacyReadings.has(r.id))return false;break;
    case 'gloss':if(!readings[r.id])return false;break;
    case 'repeat':if(!repeated.has(r.n))return false;break;
    case 'more':if(!extensions.some(e=>e.id===r.id))return false;break;
@@ -94,9 +95,22 @@ function matched(o){
   return words.every(w=>title.includes(w)||texts.some(t=>t.includes(w))||other.includes(w))
  })
 }
+const readingLabel=(raw,k)=>k==='q'?raw.kind:(raw.aKind||'原答节录');
+const passageKeys=(raw,p)=>['q','a'].filter(k=>raw?.[k]&&p.pdfPages.includes(raw[k+'p']));
+function readingHit(raw,p,words){
+ if(!words.length)return;
+ for(const suffix of ['','t']){
+  for(const k of passageKeys(raw,p)){
+   const value=raw[k+suffix],base=simplify(value),word=words.find(w=>base.includes(w));
+   if(word)return {value,word,k,tab:suffix?'plain':'quote'}
+  }
+ }
+}
 function partOf(item,o){
  if(o.issue)return Math.max(0,item.r.parts.findIndex(v=>v.issue===issues[o.issue-1].name));
  const words=queryInfo(o.q).words;
+ const found=item.r.parts.findIndex(p=>readingHit(readings[item.r.id],p,words));
+ if(found>=0)return found;
  return words.length?Math.max(0,item.texts.findIndex(t=>words.some(w=>t.includes(w)))):0
 }
 function makeHeader(page){
@@ -117,7 +131,7 @@ function hero(){
   <div class="title"><h1>晚清来信</h1><b aria-label="互相问答">互相<br>問答</b></div>
   <p>黑猫背上为何冒火星？钟敲到第几下算正午？</p>
   <p>一百多年前，读者把这些问题寄到上海。《格致汇编》将来信和答复刊在“互相问答”栏，下一卷里，有时还有另一位读者的回音。</p>
-  <div class="totals"><span><b>60</b> 期刊物</span><span><b>324</b> 则编号问答</span><span><b>1</b> 篇无号回函</span></div>
+  <div class="totals"><span><b>60</b> 期刊物</span><span><b>325</b> 条刊文</span><span>均附节录与白话对译</span></div>
  </div>
  <figure class="engraving">
  <div class="orb"><span></span></div><div class="track"></div><div class="plate"><img width="1150" height="1835" alt="《格致汇编》第一年第一卷，格致略论第二图中的天文镜" src="exhibit/plates/g0-13.jpg" fetchpriority="high"></div>
@@ -131,7 +145,7 @@ function listing(home){
  const o=options();
  return `${home?hero():''}<section class="wrap listing" id="listing" aria-labelledby="listTitle">
  <div class="heading"><${home?'h2':'h1'} id="listTitle">${o.tag==='marks'?'我的书签':'来信总目'}</${home?'h2':'h1'}><span id="count" aria-live="polite"></span>
- <form id="find" role="search"><label class="search">${icon('search')}<input id="q" type="search" maxlength="80" value="${escapeHTML(o.q)}" autocomplete="off" aria-label="检索题意、地名、原刊号或正文" placeholder="搜题意、地点、原刊号或正文"></label>
+ <form id="find" role="search"><label class="search">${icon('search')}<input id="q" type="search" maxlength="80" value="${escapeHTML(o.q)}" autocomplete="off" aria-label="检索题意、地名、原刊号、正文或译文" placeholder="搜原刊号、地名、正文或译文"></label>
  <label class="choice"><select id="issue" aria-label="筛选卷期">${outOptions([[0,'全部卷期'],...issues.map((v,i)=>[i+1,v.name])],o.issue)}</select></label>
  <label class="choice"><select id="tag" aria-label="筛选来信">${outOptions(tagChoices,o.tag)}</select></label></form>
  </div><div id="results"></div></section>`
@@ -140,12 +154,14 @@ function libraryRow(item,o,words){
  const {r,title,texts}=item, part=partOf(item,o), t=r.parts[part];
  let excerpt='';
  if(words.length&&!words.every(w=>title.includes(w))){
-  const word=words.find(w=>texts[part].includes(w)), i=word?texts[part].indexOf(word):-1;
-  if(i>=0){const a=Math.max(i-17,0), b=i+word.length+26;
-   excerpt=`<small>${a?'…':''}${highlight(t.text.slice(a,b),words)}${t.text.length>b?'…':''}</small>`
+  const hit=readingHit(readings[r.id],t,words);
+  const value=hit?.value||t.text,word=hit?.word||words.find(w=>texts[part].includes(w));
+  if(word){
+   const i=simplify(value).indexOf(word),a=Math.max(i-17,0),b=i+word.length+26;
+   excerpt=`<small>${hit?(hit.tab==='plain'?'白话':'节录'):'识别稿'} · ${a?'…':''}${highlight(value.slice(a,b),words)}${value.length>b?'…':''}</small>`
   }
  }
- const flag=r.parts.length>1?(o.issue?(part?'续答':'先刊'):'分期刊答'):seenLinks.has(r.id)?'读者接续':repeated.has(r.n)?'重号':readings[r.id]?'白话对译':r.id===325?'另刊':'';
+ const flag=r.parts.length>1?(o.issue?(part?'续答':'先刊'):'分期刊答'):seenLinks.has(r.id)?'读者接续':repeated.has(r.n)?'重号':r.id===325?'另刊':window.legacyReadings.has(r.id)?'游戏选文':'';
  return `<article class="row"><a href="${letterURL(r.id,o,part)}" data-rid="${r.id}"><span class="num">${numberOf(r)}</span><div class="rowTitle">${highlight(r.title,words)}${excerpt}</div>
  <span class="flag">${flag}</span><span class="which">${t.issue}</span>${icon('arrow')}</a>${bookmark(r.id)}</article>`
 }
@@ -158,11 +174,11 @@ function results(){
  const o=options(), rows=matched(o), pages=Math.ceil(rows.length/PAGE), pg=Math.max(1,Math.min(o.pg,pages)), start=(pg-1)*PAGE;
  el('count').textContent=rows.length+' 条';
  const words=queryInfo(o.q).words;
- const tagLine={respond:'原刊中能追到另一位读者直接回应的八组往来。',again:'同一个原刊号的问与答分在两期。',repeat:'这四个印号各自对应两条不同内容。',marks:'书签保存在本机浏览器。',gloss:'28 则选文附原刊节录、白话对译和校记。',links:'含读者回应、续办和编者互引。',more:'从来信可回看相关旧文、图版与后续文章。'};
+ const tagLine={respond:'原刊中能追到另一位读者直接回应的八组往来。',again:'同一个原刊号的问与答分在两期。',repeat:'这四个印号各自对应两条不同内容。',marks:'书签保存在本机浏览器。',game:'《格致新编》六期试编用到的 28 则刊文。',gloss:'总目各条均附节录与白话对译。',links:'含读者回应、续办和编者互引。',more:'从来信可回看相关旧文、图版与后续文章。'};
  const note=o.issue?issueNote(o.issue):'';
  const filter=!!(o.issue||o.tag||o.q);
  const controls=filter?`<div class="filtered"><span>${tagLine[o.tag]||''}</span><a href="#/all">清除筛选 ${icon('close')}</a></div>`:'';
  el('results').innerHTML=note+controls+(rows.length?
- `<div class="records">${rows.slice(start,start+PAGE).map(t=>libraryRow(t,{...o,pg},words)).join('')}</div>${pager(o,pg,pages)}<div class="listFoot"><p>题目为今拟。正文检索包含未经逐字校订的识别稿。</p><button data-action="csv">${icon('download')} 导出${filter?'结果':'总目'} CSV</button></div>`:
+ `<div class="records">${rows.slice(start,start+PAGE).map(t=>libraryRow(t,{...o,pg},words)).join('')}</div>${pager(o,pg,pages)}<div class="listFoot"><p>题目为今拟。检索范围含节录、白话对译与尚未通校的识别稿。</p><button data-action="csv">${icon('download')} 导出${filter?'结果':'总目'} CSV</button></div>`:
  `<div class="empty">${o.tag==='marks'&&!saved.size?'还没有书签。点一封信旁的书签，便能在这里再读。':o.issue&&!issues[o.issue-1].count&&o.issue!==38?'本期未见编号问答。':'没有匹配的来信。可试试较短的字词或原刊号。'}<a href="#/all">查看全部来信 ${icon('arrow')}</a></div>`)
 }

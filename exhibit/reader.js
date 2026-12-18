@@ -30,7 +30,7 @@ function viewer(model){
  const selected=focusRegions(model);
  const areas=selected.length?selected.map(([x,y,w,h])=>`<span class="highlightCol" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></span>`).join(''):box?`<span class="locator" style="left:${box[0]/100}%;top:${box[1]/100}%;width:${(box[2]-box[0])/100}%;height:${(box[3]-box[1])/100}%"></span>`:'';
  return `<div class="facsimile${model.modal?' fullscreen':''}" data-model="${model.modal?'modal':'inline'}">
- <div class="viewTop"><b>${selected.length?(model.focus==='q'?'来信节录':'原答节录'):escapeHTML(title||'原刊书影')}</b>${tools}</div>
+ <div class="viewTop"><b>${selected.length?escapeHTML(readingLabel(readings[model.r.id],model.focus)):escapeHTML(title||'原刊书影')}</b>${tools}</div>
  <div class="stage" tabindex="0" role="region" aria-label="${page.name}，可拖动阅览">
  <div class="paper"><img src="${page.path}" alt="《格致汇编》${page.name}" draggable="false">${areas}</div>
  </div><div class="viewBottom"><span>${external(sourceInfo(page.url),page.name.split(' · ')[0])} · ${page.name.split(' · ')[1]}</span>${external(page.url,'原件')}</div></div>`
@@ -109,12 +109,12 @@ function applyText(){
  const leaf=activeLeaf,{r,part,i}=leaf, txt=r.parts[part], raw=readings[r.id];
  const o=options(),words=queryInfo(o.q).words;
  const pane=el('readText');if(!pane)return;
- const tabs=raw?`<div class="tabs">${[['quote','原刊节录'],['plain','白话对译'],['ocr','识别稿']].map(([k,l])=>`<button data-text="${k}" aria-pressed="${k===leaf.tab}">${l}</button>`).join('')}</div>`:'<h2 class="minorHead">刊文识别稿</h2>';
+ const tabs=raw?`<div class="tabs">${[['quote','校读节录'],['plain','白话对译'],['ocr','识别稿']].map(([k,l])=>`<button data-text="${k}" aria-pressed="${k===leaf.tab}">${l}</button>`).join('')}</div>`:'<h2 class="minorHead">刊文识别稿</h2>';
  const sel=leaf.tab==='plain'?'t':'';
  if(raw&&leaf.tab!=='ocr'){
-  const read=['q','a'].filter(k=>txt.pdfPages.includes(raw[k+'p']));
-  pane.innerHTML=tabs+`<div class="readingCopy">${read.map(k=>`<section class="quote"><button data-locate="${raw[k+'p']}" data-focus="${k}" title="在书影中定位这段文字" aria-pressed="${leaf.focus===k}">${k==='q'?raw.kind:'原答节录'} ${icon('leaf')}</button><p>${highlight(raw[k+sel],words)}</p></section>`).join('')||'<p>本期没有对应节录，可切换到识别稿。</p>'}
- <details class="check"><summary>校记</summary><p>${escapeHTML(raw.check)}</p>${external('原刊校读表.html#'+r.id,'校读表')}</details></div>`
+  const read=passageKeys(raw,txt);
+  pane.innerHTML=tabs+`<div class="readingCopy">${read.map(k=>`<section class="quote"><button data-locate="${raw[k+'p']}" data-focus="${k}" title="在书影中定位这段文字" aria-pressed="${leaf.focus===k}">${escapeHTML(readingLabel(raw,k))} ${icon('leaf')}</button><p>${highlight(raw[k],words)}</p>${sel?`<p class="plainText">${highlight(raw[k+sel],words)}</p>`:''}</section>`).join('')||'<p>本期没有对应节录，可切换到识别稿。</p>'}
+ <details class="check"${raw.a?'':' open'}><summary>校记</summary><p>${escapeHTML(raw.check)}</p>${window.legacyReadings.has(r.id)?external('原刊校读表.html#'+r.id,'游戏选文校读表'):''}</details></div>`
  }else{
   const content=leaf.boxes.map((b,j)=>{
    const s=txt.text.slice(j?leaf.boxes[j-1][4]:0,b[4]);
@@ -151,12 +151,16 @@ function letterPage(id){
  const p=r.parts[part],boxes=frames[id+'-'+part];
  const words=queryInfo(o.q).words;
  const pos=words.length?Math.min(...words.map(w=>simplify(p.text).indexOf(w)).filter(i=>i>=0)):0;
- const i=Math.max(0,boxes.findIndex(b=>b[4]>pos));
- activeLeaf={r,part,pages:p.pdfPages,i,boxes,zoom:1,title:'原刊书影',tab:readings[r.id]&&!words.length?'quote':'ocr'};
+ const raw=readings[id],query=words.filter(w=>!simplify(r.title).includes(w)),hit=readingHit(raw,p,query);
+ const requested=params.get('tab');
+ const tab=['quote','plain','ocr'].includes(requested)?requested:hit?.tab||(query.some(w=>simplify(p.text).includes(w))?'ocr':'quote');
+ const focus=tab!=='ocr'&&hit?hit.k:null;
+ const i=focus?p.pdfPages.indexOf(raw[focus+'p']):tab==='ocr'?Math.max(0,boxes.findIndex(b=>b[4]>pos)):0;
+ activeLeaf={r,part,pages:p.pdfPages,i,boxes,zoom:1,title:'原刊书影',tab,focus};
  const matches=matched(o),here=matches.findIndex(v=>v.r.id===id);
  const listContext=here>=0?{...o,pg:Math.floor(here/PAGE)+1}:o;
- const adj=(item,title,ico,step)=>item?`<a class="navLetter" href="${letterURL(item.r.id,{...o,pg:Math.floor((here+step)/PAGE)+1},partOf(item,o))}" title="${escapeHTML(item.r.title)}">${step<0?icon(ico):''}${title}${step>0?icon(ico):''}</a>`:'';
- const parts=r.parts.length>1?`<div class="partNav">${r.parts.map((v,z)=>`<a href="${letterURL(r.id,o,z)}" aria-current="${part===z}">${v.issue} · ${partLabel(z)}</a>`).join('')}</div>`:'';
+ const adj=(item,title,ico,step)=>item?`<a class="navLetter" href="${letterURL(item.r.id,{...o,pg:Math.floor((here+step)/PAGE)+1,tab:words.length?'':tab},partOf(item,o))}" title="${escapeHTML(item.r.title)}">${step<0?icon(ico):''}${title}${step>0?icon(ico):''}</a>`:'';
+ const parts=r.parts.length>1?`<div class="partNav">${r.parts.map((v,z)=>`<a href="${letterURL(r.id,{...o,tab},z)}" aria-current="${part===z}">${v.issue} · ${partLabel(z)}</a>`).join('')}</div>`:'';
  return `<article class="wrap record">
  <nav class="crumb"><a href="${listURL(listContext)}" data-catalog="${id}">${icon('back')} ${o.q||o.tag||o.issue?'返回结果':'来信总目'}</a>
  <span></span>${here>=0?adj(matches[here-1],'上一则','prev',-1)+adj(matches[here+1],'下一则','next',1):''}</nav>

@@ -53,7 +53,9 @@ body.viewing{overflow:hidden}
 .tabs button[aria-pressed=true]::after{content:'';position:absolute;inset:auto 0 -1px;height:2px;background:var(--red)}
 .readingCopy{overflow-y:auto;flex:1;scrollbar-width:thin;scrollbar-color:#b3aa96 transparent;padding:12px 15px 22px 0}
 .readingCopy p{font:500 clamp(18px,1.37vw,23px)/1.95 var(--text);text-align:justify;letter-spacing:.045em;overflow-wrap:anywhere;color:#232b26}
-.quote{padding-bottom:14px}.quote+.quote{border-top:1px dashed var(--hair)}
+.quote{padding-bottom:14px}
+.readingCopy .quote .plainText{margin:12px 0 5px;border-left:2px solid var(--hair);padding-left:14px;font:16px/1.9 var(--ui);color:#514637;letter-spacing:.015em}
+.readingCopy .plainText::before{content:"译";color:var(--red);font:600 14px var(--song);margin-right:.7em}.quote+.quote{border-top:1px dashed var(--hair)}
 .quote button,.paperNo{color:var(--red);gap:7px;font:600 15px var(--song);min-height:46px}
 .quote button .ico,.paperNo .ico{width:16px}
 .ocr .note,.check p{font:14px/1.85 var(--ui);letter-spacing:.015em;color:var(--mid);margin:3px 0 15px;text-align:left}

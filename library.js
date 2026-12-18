@@ -48,25 +48,43 @@ function splitReading(text){
 }
 function hits(l){
  const q=l.q.trim();
- const list=archive.filter(r=>!q||String(r.n)===q||r.title.includes(q)||r.parts.some(p=>p.issue.includes(q)||p.text.includes(q)));
- return small('共 '+list.length+' 则　·　简体题名、原号或繁体原文')+paged(l,list,4,r=>row('record',r.id,r.parts[0].issue+'　·　第'+r.n+'则',r.title))
+ const list=archive.filter(r=>!q||String(r.n)===q||r.title.includes(q)||
+  ['q','a','qt','at'].some(k=>readings[r.id]?.[k]?.includes(q))||
+  r.parts.some(p=>p.issue.includes(q)||p.text.includes(q)));
+ return small('共 '+list.length+' 则　·　原号、题名、刊文或白话')+paged(l,list,4,r=>row('record',r.id,r.parts[0].issue+'　·　第'+r.n+'则',r.title))
 }
 
+// Some columns contain a submitted text, an editorial note, or a call for answers.
+const readingSeals={'来稿节录':'稿','编者记事':'記','征题节录':'題','西友所述':'述','征询读者':'徵','贾君评语':'評','编者按语':'按','席淦解稿':'解'};
 function record(l){
  const n=l.n,raw=readings[n],r=A(n),t=r.parts[l.part||0];
  if(l.type==='transcript'){
   const seg=splitReading(t.text);l.page=Math.min(l.page,Math.max(0,seg.length-1));
   return ['第'+r.n+'则 · 识别稿',small(t.issue+'　·　OCR 未通校，可能有错漏')+'<p class="ocr">'+esc(seg[l.page]||'')+'</p>'+pager(l,seg.length)+foot(link('closelayer','回资料页'),link('plainScan','对照书影',t.pdfPages.join(',')))]
  }
- const multi=r.parts.length>1?'<div class="tabs">'+r.parts.map((p,i)=>ui('part',p.issue,(l.part||0)===i?'picked':'',i)).join('')+'</div>':'';
+ const excerpts=p=>['q','a'].filter(k=>raw?.[k]&&p.pdfPages.includes(raw[k+'p']));
+ const multi=r.parts.length>1?'<div class="tabs">'+r.parts.map((p,i)=>{
+  const keys=excerpts(p),label=keys.length===1?(keys[0]==='q'?'问 · ':'答 · '):'';
+  return ui('part',label+p.issue,(l.part||0)===i?'picked':'',i)
+ }).join('')+'</div>':'';
  const page=t.pdfPages[0],ids=t.pdfPages.join(',');
- let show=raw?['q','a'].filter(k=>t.pdfPages.includes(raw[k+'p'])).map(k=>'<section class="cited">'+cap(k==='q'?'問':'答',k==='q'?raw.kind:'原答节录',txt(n,k))+link('locateText','定位'+(k==='q'?'问文':'答文')+icon('scan'),n+'-'+k)+'</section>').join(''):'';
- const check=raw?'<details><summary>校记 · 字词与出处</summary><p>'+esc(raw.check)+'</p><a target="_blank" rel="noopener" href="原刊校读表.html#'+n+'">原刊校读表 ↗</a></details>':'';
+ const keys=excerpts(t),canTranslate=keys.length&&keys.every(k=>raw[k+'t']);
+ const show=keys.map(k=>{
+  const kind=k==='q'?raw.kind||'来函节录':raw.aKind||'原答节录';
+  const seal=readingSeals[kind]||(k==='q'?(raw.a?'問':'函'):(kind.includes('答')?'答':'續'));
+  const label=seal==='問'?'问文':seal==='答'?'答文':k==='a'?'下文':'原文';
+  const text=canTranslate?txt(n,k):raw[k];
+  return '<section class="cited">'+cap(seal,esc(kind),esc(text))+link('locateText','定位'+label+icon('scan'),n+'-'+k)+'</section>'
+ }).join('');
+ const legacy=window.legacyReadings?.has(n)??nums.includes(n);
+ const proof=legacy?'<a target="_blank" rel="noopener" href="原刊校读表.html#'+n+'">原刊校读表 ↗</a>':'';
+ const note=raw?.check?'<p>'+esc(raw.check)+'</p>':'';
+ const check=note||proof?'<details'+(raw?.a?'':' open')+'><summary>校记 · 字词与出处</summary>'+note+proof+'</details>':'';
  const more=related[n]||F(n)?.more||[];
  return ['第'+r.n+'则 · '+t.issue,multi+'<h3>'+esc(r.title)+'</h3>'+
  '<div class="booknote">'+ui('plainScan',imgPage(page)+'<span>放大书影</span>','thumb',ids)+'<div>'+
  '<p class="minor">'+(src(page).src==='g0'||src(page).src==='g1'?'哈佛藏本':'国图藏本')+' · 扫描第 '+src(page).page+' 页　<a href="'+esc(src(page).url)+'" target="_blank" rel="noopener">原件 ↗</a></p>'+
- (raw?'<div class="readingActions">'+link('lang',prefs.easy?'原刊文字':'白话对译')+link('ocr','读识别稿',n)+'</div>':link('ocr','读识别稿',n))+'</div></div>'+show+check+(typeof window.embeddedPage==='function'?'':'<a class="toExhibit" href="./index.html#/letter/'+r.id+'" target="_blank" rel="noopener">在晚清来信对照原刊 ↗</a>')+
+ (canTranslate?'<div class="readingActions">'+trans()+link('ocr','读识别稿',n)+'</div>':link('ocr','读识别稿',n))+'</div></div>'+show+check+(typeof window.embeddedPage==='function'?'':'<a class="toExhibit" href="./index.html#/letter/'+r.id+'" target="_blank" rel="noopener">在晚清来信对照原刊 ↗</a>')+
  (more.length?link('plainScan','另查相关书影（'+more.length+'页）',more.join(',')):'')]
 }
 function tasksPage(l){
@@ -119,7 +137,7 @@ function settingsMenu(){
 }
 const panels={
  record,transcript:record,mission:tasksPage,album:archiveShelf,settings,slots:slotsPage,menu:settingsMenu,pause:settingsMenu,trace:follow,trail:traces,memo,
- library:l=>['原刊库 · 324 条','<input type="search" placeholder="查原号、篇名或原文" id="query" aria-label="搜索历史刊本" value="'+esc(l.q)+'"><div id="hits">'+hits(l)+'</div><form id="jump"><label>合订书影 <input id="pageNo" type="number" required min="1" max="'+sources.length+'" value="'+(l.scanAt||1)+'"> / '+sources.length+'</label><button class="link" type="submit">翻到此页 '+icon('right')+'</button></form><a class="minor" href="原刊校读表.html" target="_blank" rel="noopener">28 则校读与白话 ↗</a>'],
+ library:l=>['原刊库 · 324 条','<input type="search" placeholder="查原号、篇名、刊文或白话" id="query" aria-label="搜索历史刊本" value="'+esc(l.q)+'"><div id="hits">'+hits(l)+'</div><form id="jump"><label>合订书影 <input id="pageNo" type="number" required min="1" max="'+sources.length+'" value="'+(l.scanAt||1)+'"> / '+sources.length+'</label><button class="link" type="submit">翻到此页 '+icon('right')+'</button></form><a class="minor" href="原刊校读表.html" target="_blank" rel="noopener">游戏选录 28 则校读表 ↗</a>'],
  replace:l=>['使用存档'+SEQ[l.index]+'？','<p>接印后会覆盖这一位置的原进度，已下载的刊物不变。也可返回选择别的位置。</p>'+foot(link('closelayer','返回'),mainBtn('hire','选定此处',l.index))],
  undo:()=>['重办上一件','<p>撤回上一件的编辑决定，重新审阅。当期付印后，修改须另作补记。</p>'+foot(link('resume','保留原决定'),mainBtn('rollback','重新审阅'))],
  lesson:()=>['案头说明','<h3>拆信</h3><p>试画里的物件，或在原句上点出关键字。点“原刊”读选文和对译，点书影核字。</p><h3>定稿</h3><p>遇见没答完的事，系线等后文。点案边的“合线”看前后件，点“办刊簿”查本期。选单可导出或导入本机 JSON 存档。</p><h3>印成</h3><p>排好卷首，校样用印。六期之后还可补遗、装订，存下自己的刊本。</p>'+foot(link('settings','设置'),mainBtn('resume','知道了'))],
