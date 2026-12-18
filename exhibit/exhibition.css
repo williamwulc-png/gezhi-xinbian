@@ -166,7 +166,7 @@ footer{border-top:1px solid var(--hair)}
  .lede p+p{margin-top:3px}
  .totals{margin-top:20px;font-size:12px;justify-content:flex-start}.totals b{font-size:21px}
  .totals span{gap:5px}.totals span+span::before{height:12px;margin:0 9px 0 14px}
- .engraving{position:absolute;top:12px;right:-2%;width:37%;height:auto;aspect-ratio:1/1.04;max-width:177px}
+ .engraving{position:absolute;z-index:2;top:12px;right:-2%;width:37%;height:auto;aspect-ratio:1/1.04;max-width:177px}
  .plate{width:98%;right:0;top:54%}.track{width:103%;top:49%;right:-4%}.orb{right:-1%;top:12%;width:44%}
  .track::before{height:5px;width:5px}
  .engraving figcaption{inset:0;z-index:2}.engraving figcaption button{position:absolute;inset:0;width:100%;height:100%;opacity:0;writing-mode:horizontal-tb}
@@ -188,6 +188,7 @@ footer{border-top:1px solid var(--hair)}
 @media(min-width:510px) and (max-width:720px){
  .lede{padding-top:29px}.title{margin-bottom:54px}.brand span{display:block;font-size:13px}
 }
+@media(min-width:390px) and (max-width:720px){.title{margin-bottom:clamp(32px,calc(31vw - 88px),70px)}}
 @media(max-width:374px){
  .topbar{gap:0 6px}.topbar nav{font-size:14px}.brand{font-size:17px}
  .title h1{font-size:10.6vw}.date{font-size:13px;gap:8px}.date span{font-size:14px}.date i{width:19px}
@@ -201,3 +202,4 @@ footer{border-top:1px solid var(--hair)}
  @keyframes develop{from{opacity:0}to{opacity:1}}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.row>a.returned{background:#e3d9b964;box-shadow:inset 2px 0 var(--red);padding-left:12px}

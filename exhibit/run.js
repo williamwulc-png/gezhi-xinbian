@@ -1,4 +1,5 @@
 'use strict';
+let scrollToId=0;
 const SITE='晚清来信｜《格致汇编》互相问答数字展';
 function downloadFile(name,type,data){
  const url=URL.createObjectURL(new Blob([data],{type}));
@@ -65,10 +66,14 @@ function render(){
  else{main.innerHTML='<div class="initial"><h1>没有找到这一页</h1><a href="#/all">返回来信总目</a></div>'}
  document.title=title?title+'｜晚清来信':SITE;
  window.scrollTo(0,0);
- const last=history.state;
- if(el('results')&&last?.focusId){
-  const row=document.querySelector('[data-rid="'+Number(last.focusId)+'"]');
-  row?.scrollIntoView({block:'center'});row?.focus({preventScroll:true})
+ const returnId=scrollToId||history.state?.focusId;
+ scrollToId=0;
+ if(el('results')&&returnId){
+  const row=document.querySelector('[data-rid="'+Number(returnId)+'"]');
+  if(row){
+   row.scrollIntoView({block:'center'});row.focus({preventScroll:true});
+   row.classList.add('returned')
+  }
  }
 }
 document.addEventListener('click',e=>{
@@ -76,6 +81,7 @@ document.addEventListener('click',e=>{
  if(b.matches('.skip')){e.preventDefault();main.focus();return}
  if(b.matches('a')){
   if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
+  if(b.dataset.catalog)scrollToId=Number(b.dataset.catalog);
   if(b.dataset.rid)history.replaceState({focusId:+b.dataset.rid},'',location.href);
   if(b.getAttribute('href')===location.hash){e.preventDefault();render()}
   return
@@ -90,15 +96,15 @@ document.addEventListener('click',e=>{
  if(d.text){activeLeaf.tab=d.text;applyText();return}
  if(d.locate){
   const i=activeLeaf.pages.indexOf(+d.locate);if(i<0)return;
-  if(matchMedia('(max-width:820px)').matches)return showBig({...activeLeaf,i});
-  turnLeaf(activeLeaf,i)
+  if(matchMedia('(max-width:820px)').matches)return showBig({...activeLeaf,i,focus:d.focus});
+  turnLeaf(activeLeaf,i,activeLeaf.focus===d.focus?null:d.focus)
  }
 });
 document.addEventListener('keydown',e=>{
  if(!frame.open||!['ArrowLeft','ArrowRight'].includes(e.key))return;
  e.preventDefault();viewAction(e.key==='ArrowLeft'?'prev':'next',modalLeaf)
 });
-frame.addEventListener('close',()=>{document.body.classList.remove('viewing');frame.innerHTML='';modalLeaf=null});
+frame.addEventListener('close',()=>{if(frame.open)return;document.body.classList.remove('viewing');frame.innerHTML='';modalLeaf=null});
 let width=window.innerWidth;
 window.addEventListener('resize',()=>{if(width===innerWidth)return;width=innerWidth;requestAnimationFrame(()=>{arrange(activeLeaf);if(frame.open)arrange(modalLeaf)})});
 window.addEventListener('hashchange',render);
