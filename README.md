@@ -1,6 +1,20 @@
-# 格致新编 · 晚清来信
+# 晚清来信
 
-[在线办刊](https://williamwulc-png.github.io/gezhi-xinbian/)　[原刊校读表](https://williamwulc-png.github.io/gezhi-xinbian/%E5%8E%9F%E5%88%8A%E6%A0%A1%E8%AF%BB%E8%A1%A8.html)　[史料与编排规则](资料说明.md)　[操作与存档](使用说明.md)
+[展厅与全刊总目](https://williamwulc-png.github.io/gezhi-xinbian/)　[卷期年表](https://williamwulc-png.github.io/gezhi-xinbian/#/issues)　[资料与下载](https://williamwulc-png.github.io/gezhi-xinbian/#/about)　[《格致新编》游戏](https://williamwulc-png.github.io/gezhi-xinbian/game.html)
+
+晚清读者向上海《格致汇编》投书，问日常难题，讨论科学和工艺，也会接着上一位读者的话往下说。本展收录该刊“互相问答”栏的编号问答、来稿及启事，另收入一篇无号回函。阅读对象是杂志刊文。私人原信的存佚与未经刊登的来信总数，无法由刊文推定。
+
+## 读者可以查什么
+
+- 直接打开 `index.html`。用今拟题目、原刊号、地名或正文检索，支持常见繁简字互查。不同词用空格隔开。点击一期可查看当期的全部问答，未刊问答的卷期也有记录。
+- [第 42 号](https://williamwulc-png.github.io/gezhi-xinbian/#/letter/42)和[第 208 号](https://williamwulc-png.github.io/gezhi-xinbian/#/letter/208)讨论瓶塞木的产地。[第 3 号](https://williamwulc-png.github.io/gezhi-xinbian/#/letter/3)跨期刊问、刊答。[第四年第二卷](https://williamwulc-png.github.io/gezhi-xinbian/#/letter/325)另有厦门陈君收到的回函。
+- 60 期中 50 期刊有编号问答。333 次刊载，按 9 则分期刊答归并为 324 则。289、293、294、295 各有两条异文，实印号共 320 种。总目另列 1 篇无号回函，合计 325 条。独立记录号用于永久链接。数字搜索匹配实印号。
+- 本站收藏保存在浏览器中。可下载筛选结果 CSV、全刊 JSON、复算材料和书影对照。[检索与版面定位方法](exhibit/README.md)
+- 原刊为竖排，按列从右向左读。题目、白话与关联说明属今人整理，检索稿为局部校改过的 OCR，未通校。书影按原件分列框定位，个别跨栏图和极短行须放大比对。
+
+## 办刊游戏《格致新编》
+
+[在线办刊](https://williamwulc-png.github.io/gezhi-xinbian/game.html)　[原刊校读表](https://williamwulc-png.github.io/gezhi-xinbian/%E5%8E%9F%E5%88%8A%E6%A0%A1%E8%AF%BB%E8%A1%A8.html)　[史料与编排规则](资料说明.md)　[操作与存档](使用说明.md)
 
 上海，《格致汇编》问答栏。有人想知道，自家的黑猫背上怎么会冒火星。还有人问，西洋玻璃瓶用的软木，中国有吗？在这一卷留下的一个“想”字，下一年就有读者循着它找来。
 
@@ -12,6 +26,6 @@
 
 本版选取 28 则，附 216 页本地书影。游戏中的六期与七条线索为重新编排。原刊原文、今译和校记可在[选文表](28则选文与出处.csv)中对照。完整检索库含 324 条记录，文字识别稿尚未经逐字校订。[书影清单](216页书影清单.csv)逐页链接到底本。
 
-本地可直接打开 `index.html`。存档随操作保存在当前浏览器，换设备前请在“存档”里下载 JSON。单期、四册寄本和六期合订本均可另存为独立 HTML。本站不上传玩家的署名、批注或进度。
+本地可直接打开 `game.html`。存档随操作保存在当前浏览器，换设备前请在“存档”里下载 JSON。单期、四册寄本和六期合订本均可另存为独立 HTML。本站不上传玩家的署名、批注或进度。
 
-字体为霞鹜文楷、马善政楷体子集，许可文件随附在 fonts。插画均为当代绘制的 SVG 示意。
+游戏字体为霞鹜文楷、马善政楷体子集，许可文件随附在 fonts。游戏示意插画为当代绘制的 SVG。

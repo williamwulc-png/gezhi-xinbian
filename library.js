@@ -66,7 +66,7 @@ function record(l){
  return ['第'+r.n+'则 · '+t.issue,multi+'<h3>'+esc(r.title)+'</h3>'+
  '<div class="booknote">'+ui('plainScan',imgPage(page)+'<span>放大书影</span>','thumb',ids)+'<div>'+
  '<p class="minor">'+(src(page).src==='g0'||src(page).src==='g1'?'哈佛藏本':'国图藏本')+' · 扫描第 '+src(page).page+' 页　<a href="'+esc(src(page).url)+'" target="_blank" rel="noopener">原件 ↗</a></p>'+
- (raw?'<div class="readingActions">'+link('lang',prefs.easy?'原刊文字':'白话对译')+link('ocr','读识别稿',n)+'</div>':link('ocr','读识别稿',n))+'</div></div>'+show+check+
+ (raw?'<div class="readingActions">'+link('lang',prefs.easy?'原刊文字':'白话对译')+link('ocr','读识别稿',n)+'</div>':link('ocr','读识别稿',n))+'</div></div>'+show+check+(typeof window.embeddedPage==='function'?'':'<a class="toExhibit" href="./index.html#/letter/'+r.id+'" target="_blank" rel="noopener">在晚清来信对照原刊 ↗</a>')+
  (more.length?link('plainScan','另查相关书影（'+more.length+'页）',more.join(',')):'')]
 }
 function tasksPage(l){
@@ -115,7 +115,7 @@ function slotsPage(l){
  small(temporary?'存储权限不足，请在本页完成。':'换设备、移动文件或清理浏览器数据可能无法接续，合订后可另存刊物。')]
 }
 function settingsMenu(){
- return ['案头选单','<div class="menuGrid">'+[...(state.pos&&['letter','answer'].includes(state.view)?[['undo','重办上一件']]:[]),...(state.view==='answer'&&cur()!==8?[['ink','誊写原答']]:[]),['mission','办刊簿'],['album','来信图鉴'],['issue','我的刊物'],['settings','设置'],['lesson','操作说明'],['library','原刊库'],['about','关于'],['slots','存档'],['home','回主界面']].map(([k,t])=>ui(k,t,'flat')).join('')+'</div>'+small(temporary?'本页临时进度，关闭后将丢失。':'存档'+SEQ[active]+'　·　已自动保存')];
+ return ['案头选单','<div class="menuGrid">'+[...(state.pos&&['letter','answer'].includes(state.view)?[['undo','重办上一件']]:[]),...(state.view==='answer'&&cur()!==8?[['ink','誊写原答']]:[]),['mission','办刊簿'],['album','来信图鉴'],['issue','我的刊物'],['settings','设置'],['lesson','操作说明'],['library','原刊库'],['about','关于'],['slots','存档'],['home','回主界面']].map(([k,t])=>ui(k,t,'flat')).join('')+'</div>'+small(temporary?'本页临时进度，关闭后将丢失。':'存档'+SEQ[active]+'　·　已自动保存')+(typeof window.embeddedPage==='function'?'':'<a class="toExhibit" href="./index.html" target="_blank" rel="noopener">晚清来信展厅 ↗</a>')];
 }
 const panels={
  record,transcript:record,mission:tasksPage,album:archiveShelf,settings,slots:slotsPage,menu:settingsMenu,pause:settingsMenu,trace:follow,trail:traces,memo,

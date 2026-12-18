@@ -5,7 +5,7 @@ const qSide=(n,phrase)=>readings[n].a.includes(phrase)?'a':'q';
 function sceneOf(k){return k===204&&val(204)==='intact'?glassPicture(true):k===179&&!home&&shop().mirror?inkMirror():window.storyArt[idOf(k)]||art(F(idOf(k)).art)}
 function landing(){
  const l=lastSlot(),t=slots[l];
- return '<section class="panorama"><div class="daybreak"></div><img class="port" alt="上海江面与轮船，今绘" src="art/bund.svg"><div class="tide"></div><div class="titleSeal">上 海　 ·　 格 致 书 院</div><h1>格致新编'+mark('晚清<br>来信')+'</h1><div class="tagline">一封信，隔了几卷，才等来另一封。</div></section>'+
+ return '<section class="panorama"><div class="daybreak"></div><img class="port" alt="上海江面与轮船，今绘" src="art/bund.svg"><div class="tide"></div>'+(typeof window.embeddedPage==='function'?'':'<a href="./index.html" class="returnExhibit" aria-label="回晚清来信展厅"><span aria-hidden="true">‹</span> 晚清来信</a>')+'<div class="titleSeal">上 海　 ·　 格 致 书 院</div><h1>格致新编'+mark('晚清<br>来信')+'</h1><div class="tagline">一封信，隔了几卷，才等来另一封。</div></section>'+
  '<div class="dock">'+(t?mainBtn('load',t.view==='end'?'翻开合订本':'继续办刊',l):mainBtn('new','接印上任'))+
  (t?'<p>'+esc(t.editor||'未署名')+' · '+progressOf(t)+'</p>':'')+
  '<div class="portNav">'+(t?link('new','新开一局'):'')+link('slots','存档')+link('library','原刊库')+link('settings','设置')+link('about','关于')+'</div></div>'

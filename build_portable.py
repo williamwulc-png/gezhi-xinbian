@@ -92,7 +92,7 @@ def main():
     ns=ap.parse_args()
     root, out=ns.src.resolve(),ns.out.resolve()
     if ns.preview:out=Path(__file__).resolve().with_name('preview.html')
-    assert out.suffix.lower()=='.html' and out.name not in ('index.html',PROOF)
+    assert out.suffix.lower()=='.html' and out.name not in ('index.html','game.html',PROOF)
     out.parent.mkdir(parents=True,exist_ok=True)
     def text(rel):
         fp=root/rel
@@ -135,16 +135,16 @@ def main():
         t=styles(t)
         t=ARTREF.sub(lambda m:m[1]+'="'+uri(m[2])+'"',t)
         t=PAGEJS.sub(lambda m:'window.embeddedPage('+m[1]+')',t)
-        t=t.replace('href="./index.html"','href="#" onclick="window.close();return false" title="关闭此页，回到案桌所在的标签页"')
-        if not ns.preview and page=='index.html' and 'focus.js' not in t:
-            print('NOTICE: index.html currently does not include focus.js')
+        t=t.replace('href="./game.html"','href="#" onclick="window.close();return false" title="关闭此页，回到案桌所在的标签页"')
+        if not ns.preview and page=='game.html' and 'focus.js' not in t:
+            print('NOTICE: game.html currently does not include focus.js')
         t=FRONT.sub(lambda m:html_script(js(text(m[1]),m[1])),t)
         if re.search(r'''<(?:script[^>]*\bsrc|link[^>]*rel="stylesheet")\s*=?''',t,re.I):
             raise ValueError('Unmapped external dependency in '+page)
         return t
     proof=doc(PROOF).replace('</head>',EMBED+boot(True)+'</head>',1)
     if proof.count(EMBED)!=1:raise ValueError('The proof document needs a head')
-    game=doc('index.html')
+    game=doc('game.html')
     if '#gz-proof:' not in game:raise ValueError('The game has no review links')
     # A separate inert element per JPEG keeps image bytes out of every JS parse and of every scene redraw.
     loading='<div id="gz-init" style="position:fixed;z-index:100000;inset:0;background:#382218;color:#f4deab;font:23px/1.8 KaiTi,serif;display:grid;place-items:center"><span>格致新编 · 正在装订书影…</span></div>'

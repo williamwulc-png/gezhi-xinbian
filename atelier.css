@@ -448,3 +448,10 @@ body.still *:before,body.still *:after{animation:none!important}
  #paper.end .finishPoem p{margin:.13em}
 }
 @media(max-width:520px){#paper.proof:has(.proofRows) h2{font-size:1.19em}}
+.returnExhibit{display:flex;align-items:center;position:absolute;z-index:5;left:max(16px,env(safe-area-inset-left),3.2vw);top:max(4px,env(safe-area-inset-top),2vh);font:17px/44px var(--pen);text-decoration:none;letter-spacing:.08em;color:#172e26}
+.returnExhibit span{font:27px/1 Georgia;margin-right:7px}
+.returnExhibit:hover,.returnExhibit:focus-visible{color:#7b2c18;text-decoration:underline;text-underline-offset:5px}
+a.toExhibit{display:block;color:#833820;width:fit-content;font:16px/42px var(--pen);text-underline-offset:4px}
+@media(max-height:440px){.returnExhibit{font-size:14px;top:0}}
+.opening>header{pointer-events:none}.opening>header button{pointer-events:auto}
+@media(max-height:440px) and (orientation:landscape){.returnExhibit{padding:0 12px;top:7px;background:#f5e8c9e6;line-height:34px;border-radius:2px}}

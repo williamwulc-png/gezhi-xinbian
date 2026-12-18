@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#372318"><title>格致新编 · 晚清来信</title>
+<link rel="preload" as="image" href="art/bund.svg">
+<link rel="icon" href="art/cat.svg" type="image/svg+xml">
+<link rel="stylesheet" href="press.css?v=26121805"><link rel="stylesheet" href="game.css?v=26121805">
+<link rel="stylesheet" href="atelier.css?v=26121805"><link rel="stylesheet" href="brush.css?v=26121805"><link rel="stylesheet" href="workshop.css?v=26121805"></head>
+<body class="opening">
+<div class="lumber"></div><div class="light"></div>
+<header>
+ <button id="toMenu" inert class="brand" data-do="pause" aria-label="暂停和存档"><span class="seal logo">格致<br>新編</span><span>格致新编</span></button>
+ <button id="goal" data-do="mission" hidden></button>
+ <nav><button id="audio"></button><button id="menu" data-do="menu" aria-label="选单"><i data-i="menu"></i><span>选单</span></button></nav>
+</header>
+<main>
+ <div class="cornerBook" aria-hidden="true"><div class="binding"></div><div class="coverName">格致彙編</div></div>
+ <div class="stationery" aria-hidden="true"><img src="art/inkstone.svg" alt=""></div>
+ <div class="drawer" id="inbox">
+  <aside id="pins" aria-label="任务追踪"></aside><button data-do="mission" id="mail" aria-label="来信匣">
+      <span id="stack">  <span class="packet back3"></span><span class="packet back2"></span><span class="packet back1"></span>
+  <span class="packet face"><span class="address">送上海格致書院內</span><span class="recipient">確交傅蘭雅手開拆</span><span class="seal postmark">来<br>函</span></span>
+  </span>
+   <span class="tabtitle"><i data-i="send"></i>办刊簿 <em id="waiting"></em></span>
+  </button>
+ </div>
+ <section id="centre" aria-label="编辑案桌"><article id="paper"></article></section>
+ <div class="drawer" id="outbox">
+  <button id="book" data-do="issue" aria-label="查看本期校样">
+   <span class="bindingbook"><span class="stitches"></span><span class="nameband">格致新編</span><span class="firstcap">互相問答</span><span class="tape"></span><span id="gauge"></span></span>
+   <span class="tabtitle"><i data-i="book"></i><span id="pressName">本期校样</span><em id="count"></em></span>
+  </button>
+  <button id="catalog" aria-label="来信图鉴" data-do="album"></button>
+ </div>
+ <img alt="" id="stampProp" src="art/stamp.svg"><img alt="" id="penProp" src="art/brush.svg">
+</main>
+<button id="ribbon" data-do="trace" aria-live="polite" hidden></button><div id="toast" role="status"></div>
+<dialog id="folio" aria-labelledby="folioTitle"><div class="modalHead"><button id="prior" aria-label="返回" hidden><i data-i="left"></i></button><h2 id="folioTitle"></h2><button id="close" aria-label="关闭"><i data-i="close"></i></button></div><div id="inside"></div></dialog>
+<dialog id="zoom" aria-label="原刊书影"><div class="zoombar"><button id="zprev" aria-label="上一页"><i data-i="left"></i></button><span id="zpage"></span><button id="znext" aria-label="下一页"><i data-i="right"></i></button><button id="locate">定位</button><button id="large">放大</button><a target="_blank" rel="noopener" id="origin">原件 ↗</a><button id="zclose" aria-label="关闭书影"><i data-i="close"></i></button></div>
+<div id="view"><div id="scan"><img alt="《格致汇编》原页"><div id="boxes"></div></div></div></dialog>
+<script src="collection.js?v=26121805"></script><script src="extras.js?v=26121805"></script><script src="brush.js?v=26121805"></script>
+<!--readerBundle-->
+<script src="setup.js?v=26121805"></script>
+<script src="focus.js?v=26121805"></script><script src="texts1.js?v=26121805"></script><script src="texts2.js?v=26121805"></script><script src="texts3.js?v=26121805"></script>
+<script src="desk.js?v=26121805"></script><script src="chapter.js?v=26121805"></script><script src="library.js?v=26121805"></script>
+<script src="binding.js?v=26121805"></script><script src="scenes-a.js?v=26121805"></script><script src="scenes-b.js?v=26121805"></script>
+<script src="investigate.js?v=26121805"></script><script src="atlas.js?v=26121805"></script><script src="atelier.js?v=26121805"></script><script src="parcel.js?v=26121805"></script><script src="workshop.js?v=26121805"></script><script src="collation.js?v=26121805"></script><script src="play.js?v=26121805"></script>
+<script src="saves.js?v=26121805"></script></body></html>
