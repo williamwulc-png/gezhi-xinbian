@@ -71,9 +71,9 @@ function record(l){
 }
 function tasksPage(l){
  const i=state.part,b=chapter(),end=state.issues.length===6;
- return ['办刊簿 · '+chapterLabel(),'<h3>'+intent()+'</h3>'+small(end?'已印六期，末尾的合订本会收录编选结果。':b[1]+'。本期已办 '+b[2].filter(done).length+' / '+b[2].length+' 件。')+
+ return ['办刊簿 · '+chapterLabel(),'<h3>'+intent()+'</h3>'+(cur()&&labelEarlier(cur())?small('旧版 · '+esc(labelEarlier(cur()))+'。'+esc(earlierRun().answers[cur()].summary||'')):'')+small(end?'已印六期，末尾的合订本会收录编选结果。':b[1]+'。本期已办 '+b[2].filter(done).length+' / '+b[2].length+' 件。')+
  foot(link('trail','支线簿 · '+storiesDone()+'/7'),mainBtn('resume','回到当前工作'))+
- '<h3>当期收发</h3>'+paged(l,b[2],4,k=>done(k)?row('memo',k,state.answers[k].label,titleOf(k)):k===cur()?row('resume',k,'正在处理',titleOf(k)):'<div class="notYet">尚未送到　·　'+titleOf(k)+'</div>')+
+ '<h3>当期收发</h3>'+paged(l,deskOrder(i,state.answers),4,k=>done(k)?row('memo',k,recordDecision(k).label,titleOf(k)):k===cur()?row('resume',k,'正在处理',titleOf(k)):'<div class="notYet">尚未送到　·　'+titleOf(k)+'</div>')+
  '<div class="readingActions">'+link('album','来信图鉴')+link('issue','翻阅刊物')+link('library','原刊库')+'</div>']
 }
 function traces(l){
@@ -88,8 +88,15 @@ function follow(l){
  small(done(b)||cur()===b?description[a]:'新材料会随办刊送到，毋须另外翻找。')+
  foot(link('trail','支线簿'),mainBtn('resume',cur()===b?'接着追查':'继续办刊'))]
 }
+function recordDecision(k){
+ const o=state.answers[k];
+ if(k===1062&&!done(76))return {label:o.id==='full'?'井下图暂占一面':'矿图暂放版外',summary:'校钟和新安的算稿排齐后，还能换版。'};
+ if(k===1156&&!done(190))return {label:'玻璃图暂排，尚可换版',summary:'收齐本期图版后再看能刊几幅。'};
+ if(k===1069&&!done(159))return {label:o.id==='picture'?'蜂图暂入版':'先列篇目',summary:'严君需要的图说已经找到，尚余一面留给图版。'};
+ return o
+}
 function memo(l){
- const k=l.n,o=state.answers[k],n=idOf(k);
+ const k=l.n,o=recordDecision(k),n=idOf(k);
  return [titleOf(k),'<h3>'+o.label+'</h3><p>'+esc(o.summary)+'</p>'+small(o.private?'此项未排入当期。':'当期决定存入办刊簿。')+foot(link('record','查原刊',n),mainBtn('resume','合上'))]
 }
 function archiveShelf(l){
@@ -130,13 +137,26 @@ function libraryAction(id,v,val){
  case 'memo':case 'trace':panel(id,{n:v});break;
  case 'album':panel('album',{page:state.part});break;
  case 'setting':prefs[val]=!prefs[val];if(val==='sound')play('turn');draw();paintPanel();break;
- case 'locateText':{const [n,part]=val.split('-');zPages=[readings[n][part+'p']];zi=0;zLetter={n:+n,part};openScan();const img=$('scan').querySelector('img');if(img.complete)requestAnimationFrame(()=>$('locate').click());else img.onload=()=>{img.onload=null;if(zoom.open&&!$('locate').hidden)$('locate').click()};break}
+ case 'arcLine':openFocus(20,{clip:[59.8,63.45,3.94,15.64]});break;
+ case 'clipSource':{
+   const r=rubrics.find(x=>x[0]===v);
+   if(r)openFocus(v,{clip:r.slice(1,5)});
+   break
+ }
+ case 'locateText':{const [n,part]=val.split('-');openFocus(readings[n][part+'p'],{n:+n,part});break}
  case 'scan':case 'plainScan':zPages=val.split(',').map(Number);zi=0;zLetter=id==='scan'&&!home&&N()&&['letter','answer','activity','ink'].includes(state.view)?{n:N(),part:state.view==='letter'?'q':'a'}:null;openScan();break;
  default:if(panels[id])panel(id);break
  }
 }
+function openFocus(page,mark){
+ zPages=[page];zi=0;zLetter=mark;openScan();
+ const img=$('scan').querySelector('img');
+ const locate=()=>{if(zoom.open&&zLetter===mark&&!$('locate').hidden&&$('locate').textContent==='定位')$('locate').click()};
+ if(img.complete&&img.naturalWidth)requestAnimationFrame(locate);
+ else img.onload=()=>{img.onload=null;locate()}
+}
 function openScan(){
- const k=zPages[zi],s=src(k),b=zLetter&&readings[zLetter.n]?.[zLetter.part+'p']===k?window.highlights?.[zLetter.n]?.[zLetter.part]:null;
+ const k=zPages[zi],s=src(k),b=zLetter?.clip?[zLetter.clip]:zLetter&&readings[zLetter.n]?.[zLetter.part+'p']===k?window.highlights?.[zLetter.n]?.[zLetter.part]:null;
  if(zLetter)zLetter.box=b;
  $('scan').querySelector('img').onload=null;
  $('scan').querySelector('img').src=pageUrl(k);
@@ -158,7 +178,7 @@ function scalePoint(x=.5,y=.25,on=true){
 $('locate').onclick=()=>{
  if(!zLetter?.box?.length)return;
  if($('locate').textContent==='隐藏'){$('boxes').hidden=true;$('locate').textContent='定位';return}
- $('boxes').hidden=false;const [x,y,w]=typeof aimAt==='function'&&!folio.open?aimAt(zLetter.n,zLetter.part,cur()||zLetter.n):zLetter.box[0];scalePoint((x+w/2)/100,y/100);$('locate').textContent='隐藏'
+ $('boxes').hidden=false;const [x,y,w]=!zLetter.clip&&typeof aimAt==='function'&&!folio.open?aimAt(zLetter.n,zLetter.part,cur()||zLetter.n):zLetter.box[0];scalePoint((x+w/2)/100,y/100);$('locate').textContent='隐藏'
 };
 $('large').onclick=()=>scalePoint(.5,.19,!$('view').classList.contains('expand'));
 let pan=null,dragged=false;

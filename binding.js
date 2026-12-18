@@ -7,7 +7,8 @@ function saveBound(data) {
   const text=x=>String(x??'').trim();
   const safe=x=>text(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const line=x=>safe(text(x).replace(/\s+/g,' '));
-  const asset=(dict,k)=>Object.prototype.hasOwnProperty.call(dict,k)?dict[k]:'';
+  const drawnHive='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(hiveDrawing());
+  const asset=(dict,k)=>dict===assets.plates&&k===206?drawnHive:Object.prototype.hasOwnProperty.call(dict,k)?dict[k]:'';
   const positive=x=>Number.isSafeInteger(Number(x))&&Number(x)>0?Number(x):0;
   const source=(s,label)=>{
     try {
@@ -25,7 +26,7 @@ function saveBound(data) {
   const editor=line(data.editor)||'未署名';
   const theme=data.cover==='绛红'?'red':data.cover==='松绿'?'green':'blue';
   const complete=volumes.length>1;
-  const binding=complete?cn(volumes.length)+'期合订本':'第'+cn(positive(volumes[0].index)||1)+'期';
+  const binding=data.ship?'震泽寄本·四册':complete?cn(volumes.length)+'期合订本':'第'+cn(positive(volumes[0].index)||1)+'期';
   const title='格致新编 · 晚清来信 · '+binding;
   const scripts="document.getElementById('press').onclick=function(){window.print()}";
   const pages=[],contents=[];
@@ -67,13 +68,8 @@ function saveBound(data) {
     return parts;
   }
   // Derive the two modern diagrams only when their exact terms occur in the supplied explanation.
-  function working(n,part){
-    const bars=n===40&&part.match(/若(一边)(百丈)，(另两边相加)仅(九十五丈)/);
-    if(bars){
-      return `<figure class="work"><figcaption>按丈数比长短　·　今绘</figcaption>
-        <div class="measure"><p>${bars[1]}　${bars[2]}</p><i></i>
-        <p>${bars[3]}　${bars[4]}</p><i></i></div></figure>`;
-    }
+  function working(n,part,arc){
+    if(n===40&&typeof fieldArc==='function')return '<figure class="work"><figcaption>若以百丈之邊為弧線　·　今绘</figcaption>'+fieldArc((arc??91)/100,true)+'</figure>';
     const eq=n===76&&part.match(/既为 (5) 比 (\(14 \+ x\))，又为 (4x) 比 (\(35 \+ 4x\))。交叉相乘，(4x² \+ 36x = 175)，配方得 (\(2x \+ 9\)² = 256)。取正值，(x = 3\.5)/);
     if(eq){
       return `<figure class="work"><figcaption>按步骤列式　·　今排</figcaption>
@@ -96,9 +92,18 @@ function saveBound(data) {
     const lead=positive(list[0]?.n);
     if(lead && window.storyArt?.[lead]){
       const front=reserve();
-      const picture=window.storyArt[lead].replace('<svg ', '<svg style="--u:1;" ').replace(/<svg([^>]*)>/, (tag,part)=>tag.includes('xmlns=')?tag:'<svg xmlns="http://www.w3.org/2000/svg"'+part+'>');
+      const picture=(lead===204?glassPicture(list[0].frame==='whole'):lead===179&&typeof inkMirror==='function'?inkMirror(list[0].drawing):window.storyArt[lead]).replace('<svg ', '<svg style="--u:1;" ').replace(/<svg([^>]*)>/, (tag,part)=>tag.includes('xmlns=')?tag:'<svg xmlns="http://www.w3.org/2000/svg"'+part+'>');
       const artUrl='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(picture.replace(/<svg[^>]*>/,x=>x+'<style>.before{display:none}.revealed{opacity:1}</style>'));
-      sheet(front,issue+'　·　卷首绣像','<div class="woodcut"><h2>'+line(list[0].title)+'</h2><img class="showcase" alt="卷首绣像" src="'+artUrl+'"><p>第'+lead+'则 · 今绘</p></div>','woodcutPage',first);
+      const plate=positive(list[0].plate),framing=typeof woodFraming==='undefined'?null:woodFraming[plate];
+      let pictureTag='<img class="showcase" alt="卷首绣像" src="'+artUrl+'"><p>第'+lead+'则 · 今绘</p>';
+      if(plate===206){
+        pictureTag='<img class="showcase" alt="蜂房今绘" src="'+drawnHive+'"><p>第十一卷 · 依文今绘　'+source(list[0].plateUrl,'看原文')+'</p>';
+      }else if(framing&&asset(assets.plates,plate)){
+        const [x,y,w,h]=framing;
+        const ratio=.644*w/h;
+        pictureTag='<div class="focusWood" style="width:min(100%,'+Math.min(116,ratio*123)+'mm);aspect-ratio:'+ratio+'"><img class="showcase" alt="'+line(woodNames[plate])+'" src="'+asset(assets.plates,plate)+'" style="width:'+(100/w)+'%;left:'+(50-x*100/w)+'%;transform:translateY('+(-100*y)+'%)"></div><p>原刊图版局部 · '+line(woodNames[plate])+'　'+source(list[0].plateUrl,'查全页')+'</p>';
+      }
+      sheet(front,issue+'　·　卷首绣像','<div class="woodcut"><h2>'+line(list[0].title)+'</h2>'+pictureTag+'</div>','woodcutPage',first);
       rows.unshift(tocRow(front,'图','卷首绣像'));
     }
     const head=`${issue}　·　${name}`;
@@ -132,13 +137,13 @@ function saveBound(data) {
           if(!part) annex.push(href(p,'详解 · '+num(p)));
           sheet(p,head,`${annexHead('详解 · 今述')}
             ${intro(f,heading,tag+(part?'　·　续'+cn(part):''))}
-            <p class="essay">${s}</p>${sections.length===1&&s.length<=170?working(n,s):''}<div class="refs">${source(f.aurl,'核对原答')}</div>`,'essayPage',first);
+            <p class="essay">${s}</p>${sections.length===1&&s.length<=170?working(n,s,f.arc):''}<div class="refs">${source(f.aurl,'核对原答')}</div>`,'essayPage',first);
         }
       }
       if(inset){
         plates++;
-        insetImage=`<figure><img class="plate" src="${plate}" alt="原刊书影第 ${positive(f.plate)} 页"></figure>`;
-        annex.push(source(f.plateUrl,'图版原件'));
+        insetImage=`<figure><img class="plate" src="${plate}" alt="${f.plate===206?'蜂房 · 依文今绘':'原刊书影第 '+positive(f.plate)+' 页'}"></figure>`;
+        annex.push(source(f.plateUrl,f.plate===206?'蜂房原文':'图版原件'));
       }else if(plate){
         const p=reserve(),id=positive(f.plate);
         plates++;
@@ -147,24 +152,60 @@ function saveBound(data) {
           <figure><img class="plate" src="${plate}" alt="随${tag}所附原刊书影"></figure>
           <div class="refs"><span>合订书影第 ${id} 页</span>${source(f.plateUrl,'查阅图版')}</div>`,'withPlate',first);
       }
+      if(f.plate2&&asset(assets.plates,f.plate2)){
+        const extra=reserve();
+        plates++;
+        annex.push(href(extra,'附图二 · '+num(extra)));
+        sheet(extra,head,annexHead('原刊书影 · 二')+'<figure><img class="plate" alt="随文第二幅原刊书影" src="'+asset(assets.plates,f.plate2)+'"></figure><div class="refs">原刊库第 '+positive(f.plate2)+' 页　'+source(f.plate2Url,'查阅图版')+'</div>','withPlate',first);
+      }
+      if(i>0&&(n===204&&f.frame||n===179&&validStroke(f.drawing))){
+        const art=(n===204?glassPicture(f.frame==='whole'):inkMirror(f.drawing)).replace(/<svg([^>]*)>/,(tag,a)=>tag.includes('xmlns=')?tag:'<svg xmlns="http://www.w3.org/2000/svg"'+a+'>').replace(/<svg[^>]*>/,x=>x+'<style>.before{display:none}.revealed{opacity:1}</style>');
+        const slot=reserve();
+        annex.push(href(slot,'插图 · '+num(slot)));
+        sheet(slot,head,annexHead('试编配图 · 今绘')+'<figure class="selectedMoment"><img alt="'+(n===204?'玻璃茄随文插图':'镜背留痕 · 依试编所画示意')+'" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art)+'"><figcaption>'+line(f.retitle||f.title)+'</figcaption></figure>','woodcutPage',first);
+      }
       const imprint=[line(f.issue),tag,line(f.who)].filter(Boolean).join('　·　');
       const sources=text(f.qurl)&&text(f.qurl)===text(f.aurl)
         ?source(f.qurl,'查阅原刊'):source(f.qurl,'原问出处')+source(f.aurl,'原答出处');
+      const readingLinks=onward(f.k).filter(([page])=>![f.plate,f.plate2].includes(page)).map(([page,label])=>source(src(page).url,line(label))).join('');
       const marks=[line(f.decision),line(f.summary)];
-      const note=revised&&marks[1]==='以下答语为试编改答。'?'':marks.some(Boolean)?`<aside><h3>试编${marks[0]?'　·　'+marks[0]:''}</h3>${marks[1]?`<p>${marks[1]}</p>`:''}</aside>`:'';
+      const note=revised&&!marks[1]?'':marks.some(Boolean)?`<aside><h3>试编${marks[0]?'　·　'+marks[0]:''}</h3>${marks[1]?`<p>${marks[1]}</p>`:''}${f.cite?source(f.refUrl,'核对夹注原页'):''}</aside>`:'';
       const len=[f.q,f.qt,f.a,f.at,f.summary].reduce((s,x)=>s+text(x).length,0);
       const before=revised||text(f.decision).includes('题前');
       const compact=inset?' inset':!hasText?' notice':len>395?' dense':len>275?' compact':'';
       sheet(page,head,`${intro(f,heading,imprint)}
         ${before?note:''}${passage('問',f.q,f.qt)}${passage('答',f.a,f.at,revised)}${before?'':note}${insetImage}
-        <div class="refs">${sources}${annex.join('')}</div>`,'letter'+compact,first);
+        <div class="refs">${sources}${readingLinks}${annex.join('')}</div>`,'letter'+compact,first);
     }
     const note=text(volume.note)?`<aside class="foreword"><h3>编者按</h3><p>${line(volume.note)}</p><small>${editor}</small></aside>`:'';
     sheet(first,complete?'分期目录':'本期目录',`${intro(list[0]||{},name,issue+'　·　'+cn(list.length)+'篇')}
       ${note}<nav>${rows.join('')}</nav>${complete?'':colophon}`,'contents');
   }
   if(complete){
-    const closing=[['补遗',data.add],['校记',data.errata],['编后记',data.endnote]].filter(([,s])=>text(s));
+    if(data.ship&&data.slips?.length){
+      for(const slip of data.slips){
+        const p=reserve(), image=asset(assets.plates,slip.plate);
+        contents.push(tocRow(p,'夹笺',line(slip.label)));
+        if(image)plates++;
+        const pair=slip.pairData;
+        const body=pair?passage(pair.who==='来函节录'?'問':'原',pair.q,pair.qt)+passage('答',pair.a,pair.at):image?'<figure><img class="plate" alt="养蜂图" src="'+image+'"></figure><p>'+line(slip.plate===199?beeLegend:slip.plain)+'</p>':passage(slip.key==='q'?'問':'答',slip.original,slip.plain);
+        sheet(p,'震泽寄本　·　夹笺',intro({art:'book'},line(slip.label),line(slip.from))+body+(slip.comment?'<aside><h3>试编按语</h3><p>'+line(slip.comment)+'</p></aside>':'')+'<div class="refs">'+(pair&&pair.qurl!==pair.aurl?source(pair.qurl,'原问出处')+source(pair.aurl,'原答出处'):source(slip.link,'查阅原刊'))+'</div>',image?'withPlate':pair?'letter compact':'letter');
+      }
+    }
+    if(data.extra){
+      const leaf=reserve(),more=data.extra;
+      const heading=String(data.add).split('　')[0];
+      contents.push(tocRow(leaf,'补遗',heading));
+      let body=more.text?'<p class="lateProof">'+line(more.text)+'</p><div class="refs">今式据原刊第76则转述。'+source(src(more.src).url,'核对原解')+'</div>':'';
+      if(more.plates){
+        body='<div class="sideBySide">'+more.plates.map(p=>{
+          const [x,y,w,h]=woodFraming[p];plates++;
+          return '<figure><div class="focusWood" style="aspect-ratio:'+(.644*w/h)+'"><img alt="'+line(woodNames[p])+'" src="'+asset(assets.plates,p)+'" style="width:'+(100/w)+'%;left:'+(50-x*100/w)+'%;transform:translateY('+(-100*y)+'%)"></div><figcaption>'+line(woodNames[p])+' · '+source(src(p).url,'原刊图版')+'</figcaption></figure>'
+        }).join('')+'</div>';
+      }
+      sheet(leaf,'补遗　·　试编',intro({art:'book'},line(heading),'补第'+positive(more.num)+'则')+'<p>'+line(String(data.add).split('　').slice(1).join(' '))+'</p>'+body,'letter appendix');
+    }
+    const closing=[['寄单',data.charge],['补遗',data.extra?'':data.add],['校记',data.errata],['卷末题记',data.endnote]].filter(([,s])=>text(s));
     if(closing.length){
       const parts=[];
       let count=0,pieces=[];
@@ -184,7 +225,7 @@ function saveBound(data) {
         sheet(p,'卷末',`<h2>合订附记${i?' · 续':''}</h2>${part}${i===parts.length-1?`<p class="byline">${editor}　编</p>`:''}`,'closing');
       }
     }
-    sheet(total,'合订本',`${intro({art:'book'},'总目',`晚清来信　·　${cn(entries)}篇`)}
+    sheet(total,data.ship?'寄震泽杨君':'合订本',`${intro({art:'book'},data.ship?'震泽杨君亲启':'总目',`晚清来信　·　${cn(entries)}篇`)}
       <nav>${contents.join('')}</nav>${colophon}`,'contents general');
   }
   // Engraved celestial lines on the cover are a modern decoration.
@@ -201,7 +242,7 @@ function saveBound(data) {
   const cover=`<article class="leaf cover ${theme}" id="cover">
     <div class="stitches"><i></i><i></i><i></i><i></i></div>
     ${dial}
-    <a class="cartouche" href="#leaf-1"><h1>格致新編</h1><span>晚清來信</span></a>
+    <a class="cartouche" href="#leaf-1"><h1>格致新編</h1><span>${data.ship?'震澤楊君親啟':'晚清來信'}</span></a>
     <div class="signature"><b>試編</b><div><p>${binding}　${cn(entries)}篇${plates?'　圖版'+cn(plates)+'葉':''}</p><strong>${editor}　編</strong></div></div>
     </article>`;
   const css=`@font-face{font-family:Kai;src:url(${assets.faces.kai}) format("woff2");font-display:swap}
@@ -209,7 +250,7 @@ function saveBound(data) {
 :root{--indigo:#203b46;--ink:#282a28;--rust:#a63724;--soft:#76634d;--paper:#fbf2d9;--line:#a8834d77;--stroke:Ma,KaiTi,serif;--text:Kai,KaiTi,STKaiti,serif}
 *{box-sizing:border-box}body{margin:0;background:#d4ccbc;color:var(--ink);font:20px/1.74 var(--text);padding:0 14px 34px}
 a{color:inherit;text-decoration:none}button{font:inherit;color:inherit}button,a,summary{cursor:pointer}a:hover,summary:hover{text-decoration:underline;text-underline-offset:.22em}
-.woodcut{text-align:center;margin:auto 0}.woodcut img.showcase{display:block;width:100%;height:auto;max-height:145mm;object-fit:contain;margin:1.8em auto}.woodcut p{color:#704a30}p,h1,h2,h3,figure,blockquote{margin:0}h1,h2,h3,strong,b{font-weight:400}p,blockquote,h2,li,strong{overflow-wrap:anywhere}
+.focusWood{position:relative;overflow:hidden;margin:1.6em auto}.work .arcChart{width:100%;max-height:56mm;display:block}.appendix .sideBySide{display:flex;gap:5%;margin:1em 0;align-items:center}.sideBySide figure{flex:1;min-width:0}.sideBySide figcaption{text-align:center;font-size:.76em}.appendix .lateProof{margin-top:1.3em;border-top:1px solid #957856;padding-top:.75em}.sideBySide .focusWood img,.woodcut .focusWood img.showcase{max-height:none;max-width:none;position:absolute;top:50%;height:auto;margin:0}.selectedMoment{margin:auto}.selectedMoment img{width:100%;display:block}.selectedMoment figcaption{margin:1.4em auto;text-align:center}.woodcut{text-align:center;margin:auto 0}.woodcut img.showcase{display:block;width:100%;height:auto;max-height:145mm;object-fit:contain;margin:1.8em auto}.woodcut p{color:#704a30}p,h1,h2,h3,figure,blockquote{margin:0}h1,h2,h3,strong,b{font-weight:400}p,blockquote,h2,li,strong{overflow-wrap:anywhere}
 main,.toolbar,.legal{width:min(100%,762px);margin:auto}.toolbar{display:flex;align-items:center;justify-content:space-between;font-size:17px;padding:16px 6px}
 .toolbar button{border:0;border-radius:2px;background:var(--indigo);color:#fff1d6;padding:.25em 1.2em}.toolbar button:hover{background:#364e51}
 .leaf{display:flex;flex-direction:column;position:relative;min-height:min(1068px,136vw);padding:6.3% 8%;margin:0 auto 24px;
